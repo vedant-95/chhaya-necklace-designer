@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chhaya · Design your necklace</title>
+<meta name="claude:search" content="A necklace designer for Chhaya, a jewelry studio themed on light and shade. Pick a 925 sterling silver chain style, finish, length and an optional layer, then add charms such as initials, pearls, birthstones, flowers and celestial shapes, drag them along the chain and see the price update. Works like an online ring configurator or charm bar builder, drawn on linen in dappled leaf shadow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&family=Playfair+Display:wght@900&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efe8f1,#18101b);--surf:light-dark(#fbf8fc,#231827);--surf2:light-dark(#f4eef6,#2c2030);
+--ink:light-dark(#2a1b2e,#f4ecf5);--mute:light-dark(#6c5d70,#b9a8bc);--line:light-dark(#dcd0df,#3d2f42);
+--plum:#2b1d33;--plum2:#3a2843;--rose:light-dark(#c93a64,#f0759a);--roseInk:#fff;--sun:#f3c66b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+a{color:inherit}
+
+/* header */
+.top{background:var(--plum);color:#f6eef7;position:sticky;top:0;z-index:20}
+.top .in{max-width:1240px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.logo b{font:italic 600 30px/1 "Cormorant Garamond",serif;letter-spacing:.01em}
+.logo span{font:15px/1 "Tiro Devanagari Hindi",serif;opacity:.7}
+.top nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.top nav a{text-decoration:none;opacity:.8;font-size:15px;padding:6px 0}
+.top nav a:hover,.top nav a[aria-current]{opacity:1;box-shadow:inset 0 -2px var(--sun)}
+
+/* maker */
+.maker{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.stagewrap{position:sticky;top:76px}
+.stagebox{position:relative;border-radius:22px;overflow:hidden;background:#e7ddd2;box-shadow:0 20px 50px -24px #2b1d3380}
+#stage{display:block;width:100%;height:auto;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.stagetop{position:absolute;inset:12px 12px auto 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.stagetop>*{pointer-events:auto}
+.seg{display:inline-flex;background:#ffffffd9;border-radius:999px;padding:3px;box-shadow:0 2px 10px #0002;color:#2a1b2e}
+.seg button{border:0;background:none;padding:7px 13px;border-radius:999px;font-size:14px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff}
+.light{margin-left:auto;display:flex;align-items:center;gap:6px;background:#ffffffd9;border-radius:999px;padding:4px 12px;color:#2a1b2e;font-size:13px;box-shadow:0 2px 10px #0002}
+.light input{width:90px;accent-color:#c9932e}
+.tones{display:flex;gap:6px}
+.tones button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0004}
+.tones button[aria-pressed=true]{outline:2px solid var(--plum);outline-offset:1px}
+.ctool{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:6px;background:var(--plum);color:#fff;border-radius:999px;padding:5px;box-shadow:0 6px 20px #0005}
+.ctool.on{display:flex}
+.ctool button{border:0;background:none;color:#fff;padding:8px 13px;border-radius:999px;font-size:14px;min-height:38px}
+.ctool button:hover{background:#ffffff1f}
+.droptip{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:#2b1d33e6;color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.droptip.on{opacity:1}
+.stagefoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.stagefoot .count{margin-right:auto;color:var(--mute);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:9px 16px;min-height:42px;font-size:15px}
+.btn:hover{border-color:var(--mute)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--rose);border-color:var(--rose);color:var(--roseInk);font-weight:500}
+.btn.dark{background:var(--plum);border-color:var(--plum);color:#fff}
+
+.panel{background:var(--surf);border-radius:22px;padding:24px;border:1px solid var(--line)}
+.panel h1{font-size:clamp(34px,4.4vw,48px)}
+.lede{color:var(--mute);margin:10px 0 18px;max-width:60ch}
+.steps{display:flex;gap:4px;overflow-x:auto;margin:0 -4px 18px;padding:0 4px 2px;scrollbar-width:none}
+.steps button{flex:1 0 auto;border:0;background:var(--surf2);padding:10px 12px;border-radius:12px;font-size:14px;color:var(--mute);min-height:44px;text-align:left}
+.steps button b{display:block;font-size:12px;font-weight:500;opacity:.8}
+.steps button[aria-current=step]{background:var(--plum);color:#fff}
+.steps button.done{color:var(--ink)}
+.step{display:none}.step.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.step h2{font-size:28px;margin-bottom:4px}
+.step .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.label{font-weight:500;margin:18px 0 8px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.opt{border:1.5px solid var(--line);background:var(--surf);border-radius:16px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px}
+.opt svg{width:100%;height:auto;display:block;border-radius:10px;background:#e9e0d6}
+.opt[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose) inset}
+.opt b{font-weight:500;font-size:15px}
+.opt small{color:var(--mute);font-size:13px}
+.opt .pr{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surf);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.finish{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finish .opt{flex-direction:row;align-items:center;gap:12px;padding:14px}
+.swatch{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:inset 0 -4px 8px #0003,0 2px 6px #0002}
+.sw-silver{background:radial-gradient(circle at 35% 30%,#fff,#d9dce2 45%,#9aa1ab 80%)}
+.sw-gold{background:radial-gradient(circle at 35% 30%,#fff6cf,#e8bd5e 45%,#a8771f 85%)}
+.lens{display:grid;gap:8px}
+.len{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surf);text-align:left;min-height:52px}
+.len[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose) inset}
+.len b{font:600 24px/1 "Cormorant Garamond",serif;width:44px}
+.len span{flex:1;color:var(--mute);font-size:14px}
+.len i{font-style:normal;font-size:13px;color:var(--mute)}
+.toggle{display:flex;align-items:center;gap:10px;margin:16px 0 8px;font-weight:500}
+.toggle input{width:22px;height:22px;accent-color:var(--rose)}
+.layerbox{background:var(--surf2);border-radius:14px;padding:12px 14px;margin-top:8px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
+.charm{border:1.5px solid var(--line);background:var(--surf);border-radius:14px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-height:44px}
+.charm svg{width:58px;height:62px;background:radial-gradient(circle at 50% 45%,#f1e9df,#e2d5c7);border-radius:50%}
+.charm:hover{border-color:var(--rose)}
+.charm b{font-weight:500;line-height:1.2;text-align:center}
+.charm span{color:var(--mute)}
+.insp{border:1.5px solid var(--rose);border-radius:16px;padding:14px;margin-bottom:14px;background:var(--surf2)}
+.insp h3{font-size:24px;display:flex;align-items:center;gap:8px}
+.insp h3 small{font:14px Jost,sans-serif;color:var(--mute);margin-left:auto}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px}
+.letters button{border:1px solid var(--line);background:var(--surf);border-radius:8px;min-height:36px;font:600 17px "Cormorant Garamond",serif}
+.letters button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.months button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:6px 8px;font-size:13px;min-height:40px;text-align:left}
+.months button i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 3px #0004}
+.months button[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 1.5px var(--rose) inset}
+input[type=text],textarea{width:100%;border:1.5px solid var(--line);background:var(--surf);border-radius:12px;padding:10px 12px;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts .btn{padding:7px 14px;min-height:40px;font-size:14px}
+.sum{width:100%;border-collapse:collapse;font-size:15px}
+.sum td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sum td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
+.sum tr.tot td{border:0;font:600 26px/1.2 "Cormorant Garamond",serif;padding-top:12px}
+.code{display:flex;gap:8px;margin-top:6px}
+.code input{font-family:ui-monospace,monospace;font-size:14px}
+.saved{display:grid;gap:6px;margin-top:8px}
+.saved div{display:flex;gap:8px;align-items:center;background:var(--surf2);border-radius:10px;padding:6px 10px;font-size:14px}
+.saved div span{flex:1}
+.saved button{border:0;background:none;color:var(--rose);padding:6px;min-height:36px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.navrow{display:flex;gap:10px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.navrow .price{margin-right:auto}
+.price small{display:block;color:var(--mute);font-size:13px}
+.price b{font:600 30px/1 "Cormorant Garamond",serif}
+
+/* bands */
+.band{padding:56px 20px}
+.band .in{max-width:1240px;margin:auto}
+.band h2{font-size:clamp(32px,4vw,46px);margin-bottom:8px}
+.band .sub{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.fav{border:0;padding:0;background:var(--surf);border-radius:18px;overflow:hidden;text-align:left;box-shadow:0 10px 30px -20px #2b1d3390;display:flex;flex-direction:column}
+.fav svg{width:100%;height:auto;display:block;aspect-ratio:1}
+.fav div{padding:12px 14px 14px}
+.fav b{font:600 22px/1.1 "Cormorant Garamond",serif;display:block}
+.fav span{color:var(--mute);font-size:14px}
+.fav:hover{outline:2px solid var(--rose)}
+.how{background:var(--plum);color:#f4ecf5}
+.how .sub{color:#cbb9cf}
+.how ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.how li{background:var(--plum2);border-radius:18px;padding:20px}
+.how li svg{width:64px;height:64px;display:block;margin-bottom:10px}
+.how li b{font:600 24px/1.1 "Cormorant Garamond",serif;display:block;margin-bottom:6px}
+.how li p{margin:0;color:#d9cadd;font-size:15px}
+.care{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.care article{background:var(--surf);border-radius:18px;padding:22px;border:1px solid var(--line)}
+.care h3{font-size:26px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.care p,.care ul{margin:0;color:var(--mute);font-size:15px}
+.care ul{padding-left:18px}
+footer{background:var(--plum);color:#d9cadd;padding:34px 20px}
+footer .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:baseline}
+footer .logo b{color:#fff}
+footer p{margin:0;font-size:14px}
+footer .by{margin-left:auto}
+
+dialog{border:0;border-radius:20px;padding:22px;max-width:min(520px,92vw);background:var(--surf);color:var(--ink);box-shadow:0 30px 80px #0006}
+dialog::backdrop{background:#1a0f1ecc}
+dialog h3{font-size:28px;margin-bottom:8px}
+dialog img{width:100%;border-radius:14px;display:block;margin:10px 0}
+
+/* svg bits */
+.ch{cursor:grab}
+.ch.drag{cursor:grabbing}
+.ch .sw{transform-origin:0 0}
+.ch.drop .sw{animation:swing 1.2s ease-out}
+@keyframes swing{0%{transform:rotate(14deg)}25%{transform:rotate(-9deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+#leaves{animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(14px,8px) rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.mbar{display:none}
+@media(max-width:900px){
+ .maker{grid-template-columns:minmax(0,1fr);gap:16px;padding:12px}
+ .stagewrap{position:relative;top:0}
+ .panel{padding:18px}
+ .navrow{display:none}
+ .mbar{display:flex;position:sticky;bottom:0;z-index:15;background:var(--surf);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:10px;align-items:center;box-shadow:0 -8px 20px -14px #0005}
+ .mbar .price{margin-right:auto}
+ .top nav{display:none}
+ .light input{width:70px}
+}
+@media(max-width:480px){.seg button{padding:6px 10px;font-size:13px}.light span{display:none}.finish{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <a class="logo" href="#design" aria-label="Chhaya home"><b>Chhaya</b><span>छाया</span></a>
+ <nav aria-label="Main"><a href="#design" aria-current="page">Design yours</a><a href="#favourites">Favourites</a><a href="#how">How it works</a><a href="#care">Materials &amp; care</a></nav>
+</div></header>
+
+<main>
+<section class="maker" id="design">
+ <div class="stagewrap">
+  <div class="stagebox">
+   <svg id="stage" viewBox="0 0 600 600" role="img" aria-label="Your necklace">
+    <defs id="defs"></defs>
+    <g id="bg"></g>
+    <g id="leafwrap"><g id="leaves"></g></g>
+    <g id="jewel" filter="url(#cast)"><g id="layer2"></g><g id="chain"></g><g id="charms"></g></g>
+    <g id="glow"></g>
+   </svg>
+   <div class="stagetop">
+    <div class="seg" id="views" role="group" aria-label="View">
+     <button data-v="shade">In the shade</button><button data-v="velvet">Velvet</button><button data-v="worn">Worn</button>
+    </div>
+    <div class="tones" id="tones" hidden></div>
+    <label class="light"><span>Light</span><input type="range" id="light" min="0" max="100" aria-label="Move the light"></label>
+   </div>
+   <div class="droptip" id="droptip">Let go to remove this charm</div>
+   <div class="ctool" id="ctool" role="toolbar" aria-label="Selected charm">
+    <button id="tLeft" aria-label="Move left">◀</button><button id="tEdit">Edit</button><button id="tDup">Copy</button><button id="tDel">Remove</button><button id="tRight" aria-label="Move right">▶</button>
+   </div>
+  </div>
+  <div class="stagefoot">
+   <span class="count" id="count"></span>
+   <button class="btn" id="undo">Undo</button>
+   <button class="btn" id="even">Space evenly</button>
+   <button class="btn" id="surprise">Surprise me</button>
+   <button class="btn" id="clear">Clear charms</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h1>Design your necklace</h1>
+  <p class="lede">Choose a 925 sterling silver chain, keep it silver or have it gold plated, then hang your own charms. Drag a charm along the chain to place it, or drag it off to take it away.</p>
+  <div class="steps" id="steps" role="tablist" aria-label="Steps"></div>
+
+  <div class="step" data-s="0">
+   <h2>Chain</h2><p class="sub">Every chain is 925 sterling silver.</p>
+   <div class="grid" id="styles"></div>
+   <div class="label">Weight</div>
+   <div class="chips" id="gauges"></div>
+  </div>
+
+  <div class="step" data-s="1">
+   <h2>Finish</h2><p class="sub">The same chain, in two finishes.</p>
+   <div class="finish" id="finishes"></div>
+   <div class="label">Charm metal</div>
+   <div class="chips" id="mixes"></div>
+   <p class="note">Mixed metals lets you set silver or gold on each charm, whatever the chain.</p>
+  </div>
+
+  <div class="step" data-s="2">
+   <h2>Length</h2><p class="sub">Switch the preview to Worn to see where each length sits.</p>
+   <div class="lens" id="lens"></div>
+   <label class="toggle"><input type="checkbox" id="layerOn"> Add a second, layered chain</label>
+   <div class="layerbox" id="layerBox" hidden>
+    <div class="label" style="margin-top:0">Layer style</div><div class="chips" id="lStyles"></div>
+    <div class="label">Layer length</div><div class="chips" id="lLens"></div>
+   </div>
+  </div>
+
+  <div class="step" data-s="3">
+   <h2>Charms</h2><p class="sub">Tap a charm to add it, up to 9. Tap a charm on the chain to change it.</p>
+   <div id="insp"></div>
+   <div class="chips" id="cats"></div>
+   <div class="tray" id="tray"></div>
+  </div>
+
+  <div class="step" data-s="4">
+   <h2>Your necklace</h2><p class="sub">Check it over, add a gift touch, and keep your design.</p>
+   <table class="sum" id="sum"></table>
+   <label class="toggle"><input type="checkbox" id="gift"> Gift box with ribbon (+$12)</label>
+   <div id="noteWrap" hidden><textarea id="giftNote" maxlength="200" placeholder="A handwritten note for the card"></textarea></div>
+   <div class="label">Design code</div>
+   <p class="note" style="margin-top:0">Copy the code to send this design to someone, or paste one to open it.</p>
+   <div class="code"><input type="text" id="codeIn" aria-label="Design code" spellcheck="false"><button class="btn" id="copyCode">Copy</button><button class="btn" id="loadCode">Open</button></div>
+   <div class="acts"><button class="btn" id="saveD">Save design</button><button class="btn" id="imgBtn">Picture of it</button><button class="btn main" id="request">Request this necklace</button></div>
+   <div class="saved" id="saved"></div>
+  </div>
+
+  <div class="navrow"><div class="price"><small>Total</small><b id="total1"></b></div><button class="btn" id="back1">Back</button><button class="btn dark" id="next1">Next</button></div>
+  <p class="note">Sample prices for this prototype.</p>
+ </div>
+</section>
+<div class="mbar"><div class="price"><small>Total</small><b id="total2"></b></div><button class="btn" id="back2">Back</button><button class="btn dark" id="next2">Next</button></div>
+
+<section class="band" id="favourites"><div class="in">
+ <h2>Start from a favourite</h2>
+ <p class="sub">Open one of these and make it yours.</p>
+ <div class="favs" id="favs"></div>
+</div></section>
+
+<section class="band how" id="how"><div class="in">
+ <h2>How it works</h2>
+ <p class="sub">Chhaya means shade. Every piece is made to look its best in soft light.</p>
+ <ol>
+  <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 18 C14 52 50 52 56 18" fill="none" stroke="#f3c66b" stroke-width="3" stroke-dasharray="6 3"/></svg><b>Pick the chain</b><p>Six chain styles in 925 sterling silver, three weights and four lengths, with an optional second layer.</p></li>
+  <li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="32" r="14" fill="#e6e8ec"/><circle cx="40" cy="32" r="14" fill="#f3c66b" opacity=".9"/></svg><b>Choose the finish</b><p>Plain sterling silver, or gold plated over the same silver. Mix metals on your charms if you like.</p></li>
+  <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14 C14 40 50 40 56 14" fill="none" stroke="#f3c66b" stroke-width="2.5"/><circle cx="22" cy="40" r="5" fill="#f8f0ea"/><path d="M32 36 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f3c66b"/><circle cx="44" cy="42" r="4" fill="#e97fae"/></svg><b>Hang your charms</b><p>Letters, pearls, birthstones, flowers and lucky charms. Each one clips on and off, so the necklace can change with you.</p></li>
+ </ol>
+</div></section>
+
+<section class="band" id="care"><div class="in">
+ <h2>Materials and care</h2>
+ <p class="sub">What the chain is made of, and how to keep it bright.</p>
+ <div class="care">
+  <article><h3><span class="swatch sw-silver" style="width:34px;height:34px"></span>925 sterling silver</h3><p>Sterling silver is 92.5% pure silver. The other 7.5% is a harder metal, usually copper, so the chain keeps its shape.</p></article>
+  <article><h3><span class="swatch sw-gold" style="width:34px;height:34px"></span>Gold plated</h3><p>A thin layer of gold over the same 925 sterling silver. It gives the warm gold look with silver underneath.</p></article>
+  <article><h3>Care</h3><ul><li>Put it on after perfume and lotion.</li><li>Take it off to swim or shower.</li><li>Wipe with a soft cloth and store it in its pouch.</li></ul></article>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="in">
+ <a class="logo" href="#design"><b>Chhaya</b><span>छाया</span></a>
+ <p>Jewelry in light and shade. A prototype: placeholder brand and sample prices.</p>
+ <p class="by">Website built by <a href="https://vedant-95.github.io">Vedant Kshirsagar</a></p>
+</div></footer>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="acts"><button class="btn dark" id="dlgClose">Close</button></div></dialog>
+
+<script>
+{
+/* ---------- data ---------- */
+const METAL={
+ gold:{lt:'#fff3c4',mid:'#e2b65a',dk:'#a87824',edge:'#7a5418'},
+ silver:{lt:'#ffffff',mid:'#d5d8de',dk:'#9aa1ab',edge:'#666c76'}};
+const F=m=>`url(#gf-${m})`,E=m=>METAL[m].edge,MID=m=>METAL[m].mid,LT=m=>METAL[m].lt;
+
+const STYLES={
+ paperclip:{name:'Paperclip',desc:'Long open links',price:64},
+ cable:{name:'Cable',desc:'Classic round links',price:52},
+ rope:{name:'Rope',desc:'Twisted, catches light',price:72},
+ box:{name:'Box',desc:'Smooth square links',price:58},
+ satellite:{name:'Satellite',desc:'Fine chain with beads',price:60},
+ figaro:{name:'Figaro',desc:'Three short, one long',price:62}};
+const GAUGES={fine:{name:'Fine',k:.8,price:0},classic:{name:'Classic',k:1,price:10},bold:{name:'Bold',k:1.3,price:24}};
+const LENGTHS={16:'Sits at the base of the neck',18:'On the collarbone, the most worn length',20:'Just below the collarbone',22:'On the upper chest',24:'Lower on the chest'};
+const LEN_PRICE={16:0,18:6,20:12,22:18,24:24};
+const GOLD_CHAIN=22,GOLD_CHARM=6,GIFT=12,MAXC=9;
+const MONTHS=[['January','Garnet','#8b1a2b'],['February','Amethyst','#8e5bb5'],['March','Aquamarine','#7fd1e0'],['April','Crystal','#e9eef5'],['May','Emerald','#1f8a5a'],['June','Alexandrite','#7a6bb0'],['July','Ruby','#c2102f'],['August','Peridot','#9cc63b'],['September','Sapphire','#1f4fb5'],['October','Pink tourmaline','#e97fae'],['November','Citrine','#f2b233'],['December','Blue topaz','#3fa7d6']];
+const ENAMEL={none:null,white:'#fbf8f2',blush:'#f2a7b9',lilac:'#c4b2ea',red:'#c8102e'};
+const STONES={pearl:'url(#mop)',onyx:'url(#onyx)',malachite:'url(#mala)',carnelian:'url(#carn)'};
+const CATS={all:'All',letters:'Letters',gems:'Pearls & stones',nature:'Nature',sky:'Sky',love:'Love & luck'};
+const CH={
+ initial:{name:'Initial',cat:'letters',price:32,o:{letter:'C',style:'pave'}},
+ tag:{name:'Engraved coin',cat:'letters',price:28,o:{text:'C'}},
+ pearl:{name:'Pearl drop',cat:'gems',price:26},
+ baroque:{name:'Baroque pearl',cat:'gems',price:30},
+ birth:{name:'Birthstone',cat:'gems',price:28,o:{month:4}},
+ daisy:{name:'Daisy',cat:'nature',price:24,o:{enamel:'white'}},
+ lily:{name:'Lily',cat:'nature',price:30},
+ butterfly:{name:'Butterfly',cat:'nature',price:26},
+ shell:{name:'Shell',cat:'nature',price:24},
+ star:{name:'Star',cat:'sky',price:22},
+ moon:{name:'Moon',cat:'sky',price:24},
+ sun:{name:'Sun',cat:'sky',price:24},
+ heart:{name:'Heart',cat:'love',price:22,o:{enamel:'none'}},
+ bow:{name:'Bow',cat:'love',price:26},
+ eye:{name:'Evil eye',cat:'love',price:24},
+ clover:{name:'Clover',cat:'love',price:26,o:{stone:'pearl'}},
+ cherry:{name:'Cherries',cat:'love',price:22},
+ lock:{name:'Heart lock',cat:'love',price:28}};
+
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=n=>(+n).toFixed(1);
+const money=n=>'$'+n.toLocaleString('en-US');
+const clone=o=>JSON.parse(JSON.stringify(o));
+let uidN=0;const uid=()=>'c'+Date.now().toString(36)+(uidN++);
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mixc=(h,t,w)=>{const a=hex(h),b=hex(t);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*w).toString(16).padStart(2,'0')).join('')};
+
+/* ---------- defs ---------- */
+function defsSVG(){
+ let d='';
+ for(const m in METAL){const c=METAL[m];
+  d+=`<linearGradient id="gf-${m}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.lt}"/><stop offset=".38" stop-color="${c.mid}"/><stop offset=".72" stop-color="${c.dk}"/><stop offset="1" stop-color="${c.mid}"/></linearGradient>`;
+  d+=`<linearGradient id="cs-${m}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="38" y2="26" spreadMethod="reflect"><stop offset="0" stop-color="${c.dk}"/><stop offset=".4" stop-color="${c.mid}"/><stop offset=".62" stop-color="${c.lt}"/><stop offset=".8" stop-color="${c.mid}"/><stop offset="1" stop-color="${c.dk}"/></linearGradient>`;}
+ d+=`<radialGradient id="pearl" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fbf5ef"/><stop offset=".62" stop-color="#ece0d8"/><stop offset=".85" stop-color="#dccbcb"/><stop offset="1" stop-color="#c8b4b6"/></radialGradient>`;
+ d+=`<radialGradient id="crys" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#eaf0f8"/><stop offset="1" stop-color="#a9b5c8"/></radialGradient>`;
+ d+=`<pattern id="pave" width="4.4" height="4.4" patternUnits="userSpaceOnUse"><rect width="4.4" height="4.4" fill="#b8bec9"/><circle cx="2.2" cy="2.2" r="1.95" fill="url(#crys)"/><circle cx="1.6" cy="1.6" r=".55" fill="#fff"/></pattern>`;
+ d+=`<radialGradient id="mop" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdfa"/><stop offset=".5" stop-color="#ece6f2"/><stop offset="1" stop-color="#cfe0e3"/></radialGradient>`;
+ d+=`<radialGradient id="onyx" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5a5a62"/><stop offset=".5" stop-color="#1c1c22"/><stop offset="1" stop-color="#050507"/></radialGradient>`;
+ d+=`<radialGradient id="mala" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6fd19c"/><stop offset=".5" stop-color="#1f8f5d"/><stop offset="1" stop-color="#0b4a30"/></radialGradient>`;
+ d+=`<radialGradient id="carn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb48a"/><stop offset=".5" stop-color="#e0622f"/><stop offset="1" stop-color="#9b2c10"/></radialGradient>`;
+ d+=`<radialGradient id="cherry" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8b8b"/><stop offset=".45" stop-color="#d0142e"/><stop offset="1" stop-color="#6e0414"/></radialGradient>`;
+ MONTHS.forEach((x,i)=>{const c=x[2];d+=`<radialGradient id="gem-${i+1}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="${mixc(c,'#ffffff',.6)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${mixc(c,'#000000',.4)}"/></radialGradient>`});
+ d+=`<linearGradient id="linen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6dc"/><stop offset="1" stop-color="#e0d3c5"/></linearGradient>`;
+ d+=`<radialGradient id="sunspot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8e8" stop-opacity=".75"/><stop offset="1" stop-color="#fff8e8" stop-opacity="0"/></radialGradient>`;
+ d+=`<radialGradient id="velv" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#5a3354"/><stop offset=".6" stop-color="#3a1f38"/><stop offset="1" stop-color="#1f1020"/></radialGradient>`;
+ d+=`<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>`;
+ d+=`<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="13"/></filter>`;
+ d+=`<filter id="cast" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow id="castShadow" dx="6" dy="8" stdDeviation="3" flood-color="#2a1720" flood-opacity=".32"/></filter>`;
+ d+=`<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe7df"/><stop offset="1" stop-color="#ddd0c4"/></linearGradient>`;
+ return d;
+}
+
+/* ---------- necklace curve ---------- */
+const DEPTH={flat:{16:280,18:335,20:390,22:440,24:490},worn:{16:226,18:270,20:318,22:370,24:420}};
+function bez(p,t){const u=1-t;return [u*u*u*p[0][0]+3*u*u*t*p[1][0]+3*u*t*t*p[2][0]+t*t*t*p[3][0],u*u*u*p[0][1]+3*u*u*t*p[1][1]+3*u*t*t*p[2][1]+t*t*t*p[3][1]]}
+const curveCache={};
+function curve(view,len){
+ const kind=view==='worn'?'worn':'flat',key=kind+len;
+ if(curveCache[key])return curveCache[key];
+ const D=DEPTH[kind][len];let segs;
+ if(kind==='worn'){const xL=241,xR=359,yT=128,o=(D-226)*.55;
+  segs=[[[xL,yT],[xL-34,yT+.7*(D-yT)],[300-60-o,D],[300,D]],[[300,D],[300+60+o,D],[xR+34,yT+.7*(D-yT)],[xR,yT]]];}
+ else{segs=[[[48,-40],[58,D*.9],[300-140,D],[300,D]],[[300,D],[440,D],[542,D*.9],[552,-40]]];}
+ const pts=[];segs.forEach((s,j)=>{for(let i=j?1:0;i<=160;i++)pts.push(bez(s,i/160))});
+ const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+ const L=cum[cum.length-1];
+ const at=s=>{s=Math.max(0,Math.min(L,s));let lo=0,hi=cum.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(cum[mid]<=s)lo=mid;else hi=mid}
+  const f=(s-cum[lo])/((cum[hi]-cum[lo])||1),a=pts[lo],b=pts[hi];return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,a:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}};
+ const yMin=kind==='worn'?168:70;let s0=0;for(let i=0;i<pts.length;i++){if(pts[i][1]>yMin){s0=cum[i];break}}
+ const k=kind==='worn'?.52:1;
+ return curveCache[key]={L,at,pts,umin:s0/L,umax:1-s0/L,k};
+}
+
+/* ---------- chain drawing (absolute coords so the sheen sweeps across) ---------- */
+function P(pt,lx,ly){const r=pt.a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return q(pt.x+lx*c-ly*s)+' '+q(pt.y+lx*s+ly*c)}
+function capsule(pt,len,w){const r=w/2,h=len/2-r;return `M${P(pt,-h,-r)}L${P(pt,h,-r)}A${q(r)} ${q(r)} 0 0 1 ${P(pt,h,r)}L${P(pt,-h,r)}A${q(r)} ${q(r)} 0 0 1 ${P(pt,-h,-r)}Z`}
+function ell(pt,rx,ry){const a=q(pt.a);return `M${P(pt,-rx,0)}A${q(rx)} ${q(ry)} ${a} 1 0 ${P(pt,rx,0)}A${q(rx)} ${q(ry)} ${a} 1 0 ${P(pt,-rx,0)}Z`}
+function seg(pt,x1,y1,x2,y2){return `M${P(pt,x1,y1)}L${P(pt,x2,y2)}`}
+function sq(pt,h){return `M${P(pt,-h,-h)}L${P(pt,h,-h)}L${P(pt,h,h)}L${P(pt,-h,h)}Z`}
+function chainSVG(cv,style,m,gauge){
+ const sc=GAUGES[gauge].k*cv.k,L=cv.L,cs=`url(#cs-${m})`,lt=LT(m),dk=E(m);
+ let a='',b='',c='';const W=n=>q(n*sc);
+ const path=(d,st)=>`<path d="${d}" ${st}/>`;
+ if(style==='paperclip'){const len=24*sc,w=8.6*sc,p=20.5*sc;
+  for(let s=p/2;s<L;s+=p){const pt=cv.at(s);a+=capsule(pt,len,w);b+=seg(pt,-len/2+w/2,-w/2+.5*sc,len/2-w/2,-w/2+.5*sc)}
+  return path(a,`fill="none" stroke="${cs}" stroke-width="${W(2.2)}"`)+path(b,`fill="none" stroke="${lt}" stroke-width="${W(.7)}" opacity=".8"`)}
+ if(style==='cable'){const p=8.8*sc;let i=0;
+  for(let s=p/2;s<L;s+=p,i++){const pt=cv.at(s);if(i%2)b+=seg(pt,-6.4*sc,0,6.4*sc,0),c+=seg(pt,-5*sc,-.7*sc,5*sc,-.7*sc);else a+=ell(pt,6.2*sc,4.3*sc)}
+  return path(a,`fill="none" stroke="${cs}" stroke-width="${W(1.9)}"`)+path(b,`fill="none" stroke="${cs}" stroke-width="${W(3.1)}" stroke-linecap="round"`)+path(c,`fill="none" stroke="${lt}" stroke-width="${W(.8)}" stroke-linecap="round" opacity=".85"`)}
+ if(style==='rope'){const p=3.3*sc;const base='M'+cv.pts.map(x=>q(x[0])+' '+q(x[1])).join('L');
+  for(let s=0;s<L;s+=p){const pt=cv.at(s);a+=seg(pt,-2*sc,-2.7*sc,2*sc,2.7*sc);b+=seg(pt,-1.3*sc,-2*sc,.2*sc,0)}
+  return path(base,`fill="none" stroke="${dk}" stroke-width="${W(5.6)}" stroke-linejoin="round"`)+path(a,`fill="none" stroke="${cs}" stroke-width="${W(2.7)}" stroke-linecap="round"`)+path(b,`fill="none" stroke="${lt}" stroke-width="${W(.8)}" stroke-linecap="round" opacity=".9"`)}
+ if(style==='box'){const p=5.5*sc;
+  for(let s=p/2;s<L;s+=p){const pt=cv.at(s);a+=sq(pt,2.6*sc);b+=sq(pt,1.05*sc);c+=seg(pt,-2.3*sc,-2.2*sc,2.3*sc,-2.2*sc)}
+  return path(a,`fill="${cs}" stroke="${dk}" stroke-width="${W(.35)}"`)+path(b,`fill="${dk}" opacity=".75"`)+path(c,`fill="none" stroke="${lt}" stroke-width="${W(.7)}"`)}
+ if(style==='satellite'){const base='M'+cv.pts.map(x=>q(x[0])+' '+q(x[1])).join('L');const p=19*sc;
+  for(let s=p/2;s<L;s+=p){const pt=cv.at(s);a+=ell(pt,2.9*sc,2.9*sc);b+=`M${q(pt.x-1*sc)} ${q(pt.y-1*sc)}h.1`}
+  return path(base,`fill="none" stroke="${cs}" stroke-width="${W(1.4)}" stroke-dasharray="${W(2.6)} ${W(.9)}"`)+path(a,`fill="${cs}" stroke="${dk}" stroke-width="${W(.4)}"`)+path(b,`stroke="${lt}" stroke-width="${W(1.6)}" stroke-linecap="round"`)}
+ /* figaro */
+ const seq=[[4.3,3.1,7.6],[4.3,3.1,7.6],[4.3,3.1,7.6],[9.8,3.2,18.4]];let s=4,i=0;
+ while(s<L){const [rx,ry,p]=seq[i%4];const pt=cv.at(s+p*sc/2-4*sc);a+=ell(pt,rx*sc,ry*sc);b+=seg(pt,-rx*sc*.6,-ry*sc+.4*sc,rx*sc*.6,-ry*sc+.4*sc);s+=p*sc;i++}
+ return path(a,`fill="none" stroke="${cs}" stroke-width="${W(1.8)}"`)+path(b,`fill="none" stroke="${lt}" stroke-width="${W(.7)}" opacity=".85"`);
+}
+
+/* ---------- charm drawing: origin at the top of the jump ring, hanging down ---------- */
+function ring(m){return `<ellipse cx="0" cy="4.6" rx="3" ry="4.6" fill="none" stroke="${MID(m)}" stroke-width="2.2"/><ellipse cx="-.4" cy="4.4" rx="2.6" ry="4.1" fill="none" stroke="${LT(m)}" stroke-width=".6" opacity=".9"/>`}
+function bail(m,y1,y2){return `<rect x="-1.7" y="${y1}" width="3.4" height="${y2-y1}" rx="1.7" fill="${F(m)}" stroke="${E(m)}" stroke-width=".4"/>`}
+function star(cx,cy,R,r,n=5){let d='';for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i%2?r:R;d+=(i?'L':'M')+q(cx+rr*Math.cos(a))+' '+q(cy+rr*Math.sin(a))}return d+'Z'}
+const HEART='M0 40 C-15 30 -16 19 -9 15 C-5 13 -1.5 15 0 18.5 C1.5 15 5 13 9 15 C16 19 15 30 0 40Z';
+const DRAW={
+ initial(m,o,id){const t=esc((o.letter||'A').slice(0,1));const fnt=`x="0" y="48" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="900" font-size="38"`;
+  let s=ring(m)+bail(m,8,22);
+  if(o.style==='pave')s+=`<clipPath id="${id}c"><text ${fnt}>${t}</text></clipPath><text ${fnt} fill="${F(m)}">${t}</text><rect x="-30" y="10" width="60" height="44" fill="url(#pave)" clip-path="url(#${id}c)"/><text ${fnt} fill="none" stroke="${F(m)}" stroke-width="1.7">${t}</text>`;
+  else s+=`<text ${fnt} fill="${F(m)}" stroke="${E(m)}" stroke-width=".6">${t}</text>`;
+  return s},
+ tag(m,o){const t=esc((o.text||'').slice(0,6).toUpperCase());const fs=t.length<=2?14:t.length<=4?10.5:8;
+  return ring(m)+bail(m,8,14)+`<circle cx="0" cy="28" r="15.5" fill="${F(m)}" stroke="${E(m)}" stroke-width=".7"/><circle cx="0" cy="28" r="13" fill="none" stroke="${E(m)}" stroke-width=".5" opacity=".4"/><text x=".5" y="${q(28+fs*.36+.6)}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="600" font-size="${fs}" letter-spacing="1" fill="#fff" opacity=".45">${t}</text><text x="0" y="${q(28+fs*.36)}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="600" font-size="${fs}" letter-spacing="1" fill="${E(m)}" opacity=".85">${t}</text>`},
+ pearl(m){return ring(m)+`<path d="M0 14.5 C8 20 12.5 29 12.5 36 A12.5 12.5 0 0 1 -12.5 36 C-12.5 29 -8 20 0 14.5Z" fill="url(#pearl)"/><ellipse cx="-4.5" cy="30" rx="2.4" ry="4.6" fill="#fff" opacity=".75" transform="rotate(22 -4.5 30)"/><path d="M-4.5 9 Q0 7 4.5 9 L3.7 15.5 Q0 17.6 -3.7 15.5Z" fill="${F(m)}" stroke="${E(m)}" stroke-width=".5"/>`},
+ baroque(m){return ring(m)+`<path d="M0 13 C7 12 12 18 11 25 C14 31 12 41 4 44 C-3 47 -11 42 -11 35 C-14 28 -9 23 -8 18 C-7 14 -4 13 0 13Z" fill="url(#pearl)"/><path d="M-6 22 C-8 27 -8 31 -6 34" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/><path d="M-3.5 9 Q0 7.5 3.5 9 L3 14 Q0 15.5 -3 14Z" fill="${F(m)}" stroke="${E(m)}" stroke-width=".5"/>`},
+ birth(m,o){const mo=Math.min(12,Math.max(1,o.month|0||1));let f='';
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;f+=`M${q(4*Math.cos(a))} ${q(25+4*Math.sin(a))}L${q(8*Math.cos(a))} ${q(25+8*Math.sin(a))}`}
+  return ring(m)+bail(m,8,15)+`<circle cx="0" cy="25" r="10.8" fill="${F(m)}" stroke="${E(m)}" stroke-width=".6"/><circle cx="0" cy="25" r="8.2" fill="url(#gem-${mo})"/><path d="${f}" stroke="#fff" stroke-width=".5" opacity=".45"/><path d="${star(0,25,4.2,4.2,8).replace(/Z$/,'Z')}" fill="#fff" opacity=".18"/><circle cx="-3" cy="22" r="1.6" fill="#fff" opacity=".85"/>`},
+ daisy(m,o){const en=ENAMEL[o.enamel];let s=ring(m)+bail(m,8,13);
+  for(let i=0;i<10;i++)s+=`<ellipse cx="0" cy="-8.6" rx="3.5" ry="7.4" transform="translate(0 27) rotate(${i*36})" fill="${en||F(m)}" stroke="${en?MID(m):E(m)}" stroke-width="${en?.9:.5}"/>`;
+  return s+`<circle cx="0" cy="27" r="4.4" fill="${en?'#f2c230':'url(#crys)'}" stroke="${MID(m)}" stroke-width="1.2"/><circle cx="-1.2" cy="25.8" r="1.1" fill="#fff" opacity=".8"/>`},
+ lily(m){let s=ring(m)+bail(m,8,12);
+  for(let i=0;i<6;i++)s+=`<g transform="translate(0 29) rotate(${i*60})"><path d="M0 0 C4.6 -5 5 -12 0 -17.8 C-5 -12 -4.6 -5 0 0Z" fill="${F(m)}" stroke="${E(m)}" stroke-width=".6"/><path d="M0 -2 L0 -14" stroke="${E(m)}" stroke-width=".5" opacity=".55"/></g>`;
+  for(let i=0;i<5;i++){const a=-Math.PI/2+i*1.257;s+=`<path d="M0 29 L${q(7*Math.cos(a))} ${q(29+7*Math.sin(a))}" stroke="${MID(m)}" stroke-width=".7"/><circle cx="${q(7*Math.cos(a))}" cy="${q(29+7*Math.sin(a))}" r="1" fill="${F(m)}"/>`}
+  return s+`<circle cx="0" cy="29" r="2.8" fill="url(#crys)" stroke="${MID(m)}" stroke-width=".6"/>`},
+ butterfly(m){const up='M0 26 C-4 17 -15 11 -16.5 18.5 C-17.5 25 -8 28.5 0 28.5Z',lo='M0 29 C-7 30 -13.5 34 -11.5 39.5 C-9.5 43.5 -3 37.5 0 30.5Z';
+  return ring(m)+bail(m,8,22)+`<g fill="${F(m)}" stroke="${E(m)}" stroke-width=".6"><path d="${up}"/><path d="${lo}"/><path d="${up}" transform="scale(-1 1)"/><path d="${lo}" transform="scale(-1 1)"/></g><g fill="url(#crys)"><circle cx="-9" cy="20.5" r="2"/><circle cx="9" cy="20.5" r="2"/><circle cx="-7.5" cy="35" r="1.5"/><circle cx="7.5" cy="35" r="1.5"/></g><ellipse cx="0" cy="29.5" rx="1.7" ry="8" fill="${F(m)}" stroke="${E(m)}" stroke-width=".5"/><path d="M-.5 22 C-2 18 -4 16 -5 15 M.5 22 C2 18 4 16 5 15" stroke="${MID(m)}" stroke-width=".7" fill="none"/>`},
+ shell(m){const cx=0,cy=44,R=26,n=9,a0=-145,a1=-35;let d=`M${cx} ${cy}`,r='';
+  for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+   if(i===0)d+=`L${q(x)} ${q(y)}`;else{const am=(a0+(a1-a0)*(i-.5)/n)*Math.PI/180;d+=`Q${q(cx+(R+3.2)*Math.cos(am))} ${q(cy+(R+3.2)*Math.sin(am))} ${q(x)} ${q(y)}`}
+   if(i>0&&i<n)r+=`M${cx} ${cy}L${q(x)} ${q(y)}`}
+  return ring(m)+bail(m,8,18.5)+`<path d="${d}Z" fill="${F(m)}" stroke="${E(m)}" stroke-width=".7"/><path d="${r}" stroke="${E(m)}" stroke-width=".7" opacity=".55"/><path d="M-6 44 L-3 39 L3 39 L6 44Z" fill="${F(m)}" stroke="${E(m)}" stroke-width=".6"/>`},
+ star(m){return ring(m)+bail(m,8,15)+`<path d="${star(0,28,14,5.8)}" fill="${F(m)}" stroke="${E(m)}" stroke-width=".7" stroke-linejoin="round"/><path d="M0 28 L0 14 M0 28 L13.3 23.7 M0 28 L8.2 39.3 M0 28 L-8.2 39.3 M0 28 L-13.3 23.7" stroke="${E(m)}" stroke-width=".4" opacity=".45"/><circle cx="0" cy="28" r="2.6" fill="url(#crys)"/>`},
+ moon(m,o,id){return ring(m)+bail(m,8,16)+`<mask id="${id}m"><rect x="-20" y="10" width="40" height="40" fill="#fff"/><circle cx="6.5" cy="25" r="10.5" fill="#000"/></mask><circle cx="0" cy="27" r="12.5" fill="${F(m)}" stroke="${E(m)}" stroke-width=".7" mask="url(#${id}m)"/><path d="${star(8,32,4.5,1.8,4)}" fill="${F(m)}"/><circle cx="8" cy="32" r="1" fill="#fff"/>`},
+ sun(m){let r='';for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2,R=i%2?11.5:15,w=.22;r+=`M${q(7*Math.cos(a-w))} ${q(28+7*Math.sin(a-w))}L${q(R*Math.cos(a))} ${q(28+R*Math.sin(a))}L${q(7*Math.cos(a+w))} ${q(28+7*Math.sin(a+w))}Z`}
+  return ring(m)+bail(m,8,14)+`<path d="${r}" fill="${F(m)}" stroke="${E(m)}" stroke-width=".5"/><circle cx="0" cy="28" r="7.6" fill="${F(m)}" stroke="${E(m)}" stroke-width=".7"/><circle cx="0" cy="28" r="2.4" fill="url(#crys)"/>`},
+ heart(m,o,id){const en=ENAMEL[o.enamel];let s=ring(m)+bail(m,8,19);
+  if(o.enamel==='pave')return s+`<clipPath id="${id}h"><path d="${HEART}"/></clipPath><path d="${HEART}" fill="${F(m)}"/><rect x="-18" y="10" width="36" height="34" fill="url(#pave)" clip-path="url(#${id}h)"/><path d="${HEART}" fill="none" stroke="${F(m)}" stroke-width="2"/>`;
+  if(en)return s+`<path d="${HEART}" fill="${en}" stroke="${F(m)}" stroke-width="2.2"/><ellipse cx="-6" cy="21" rx="3" ry="2" fill="#fff" opacity=".45" transform="rotate(-30 -6 21)"/>`;
+  return s+`<path d="${HEART}" fill="${F(m)}" stroke="${E(m)}" stroke-width=".7"/><ellipse cx="-6" cy="21" rx="3" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-30 -6 21)"/>`},
+ bow(m){const lp='M0 19 C-6 11 -17 9 -17 16.5 C-17 23 -6 21.5 0 19.5Z',tl='M-1 21 C-4 28 -8 34 -11 41 L-6.5 41.5 C-4 34 -1.5 28 0 22Z';
+  return ring(m)+bail(m,8,17)+`<g fill="${F(m)}" stroke="${E(m)}" stroke-width=".6"><path d="${tl}"/><path d="${tl}" transform="scale(-1 1)"/><path d="${lp}"/><path d="${lp}" transform="scale(-1 1)"/><rect x="-3.2" y="16" width="6.4" height="7" rx="2.4"/></g><path d="M-13 15 C-10 13.5 -6 14.5 -3 17.5" stroke="${LT(m)}" stroke-width=".8" fill="none" opacity=".8"/>`},
+ eye(m){return ring(m)+bail(m,8,15)+`<circle cx="0" cy="27" r="12.4" fill="${F(m)}" stroke="${E(m)}" stroke-width=".6"/><circle cx="0" cy="27" r="10.6" fill="#1f3c9e"/><circle cx="0" cy="27" r="7.2" fill="#f7f8fb"/><circle cx="0" cy="27" r="4.6" fill="#5fb1e6"/><circle cx="0" cy="27" r="2.3" fill="#0d1640"/><ellipse cx="-4" cy="22" rx="3" ry="1.8" fill="#fff" opacity=".5" transform="rotate(-35 -4 22)"/>`},
+ clover(m,o){const st=STONES[o.stone]||STONES.pearl,c=[[0,-6.6],[6.6,0],[0,6.6],[-6.6,0]];
+  return ring(m)+bail(m,8,16)+c.map(p=>`<circle cx="${p[0]}" cy="${28+p[1]}" r="6.7" fill="${F(m)}" stroke="${E(m)}" stroke-width=".5"/>`).join('')+c.map(p=>`<circle cx="${p[0]}" cy="${28+p[1]}" r="5.1" fill="${st}"/>`).join('')+`<circle cx="0" cy="28" r="1.8" fill="${F(m)}"/>`},
+ cherry(m){return ring(m)+bail(m,8,12)+`<path d="M-6 30 C-5.5 22 -2 16 0 12 M6 28 C5.5 21 2 16 0 12" stroke="${F(m)}" stroke-width="1.8" fill="none"/><path d="M0 12.5 C5 9 11 10.5 12.5 14.5 C7.5 16.5 3 15.5 0 12.5Z" fill="#4f8a3c" stroke="${MID(m)}" stroke-width=".9"/><circle cx="-6.5" cy="35.5" r="6.8" fill="url(#cherry)"/><circle cx="6.5" cy="33.5" r="6.8" fill="url(#cherry)"/><circle cx="-8.5" cy="33" r="1.6" fill="#fff" opacity=".7"/><circle cx="4.5" cy="31" r="1.6" fill="#fff" opacity=".7"/>`},
+ lock(m){const h='M0 47 C-13.5 39 -14.5 29 -8.5 25.5 C-5 23.5 -1.5 25 0 28 C1.5 25 5 23.5 8.5 25.5 C14.5 29 13.5 39 0 47Z';
+  return ring(m)+`<path d="M-5.5 27 V17 A5.5 5.5 0 0 1 5.5 17 V27" fill="none" stroke="${MID(m)}" stroke-width="2.6"/><path d="M-4.6 25 V17 A4.6 4.6 0 0 1 0 12.4" fill="none" stroke="${LT(m)}" stroke-width=".7"/><path d="${h}" fill="${F(m)}" stroke="${E(m)}" stroke-width=".7"/><circle cx="0" cy="33" r="2.1" fill="${E(m)}"/><path d="M-.9 34 L-1.3 38.5 L1.3 38.5 L.9 34Z" fill="${E(m)}"/>`}
+};
+function charmSVG(c,chainMetal,id){const m=metalOf(c,chainMetal);return DRAW[c.type](m,c.o||{},id)}
+function metalOf(c,chainMetal){return (S.mix&&c.metal&&c.metal!=='match')?c.metal:chainMetal}
+
+/* ---------- state ---------- */
+const DEFAULT={style:'paperclip',gauge:'classic',finish:'gold',mix:false,length:18,layer:null,
+ charms:[{type:'pearl',u:.38},{type:'lily',u:.45},{type:'initial',u:.53,o:{letter:'C',style:'pave'}},{type:'bow',u:.62}],
+ gift:false,note:'',view:'shade',light:35,tone:0,step:0};
+let S,hist=[],sel=-1,cat='all',lastDrop=-1;
+function norm(st){const s=Object.assign(clone(DEFAULT),st||{});
+ if(!STYLES[s.style])s.style='paperclip';if(!GAUGES[s.gauge])s.gauge='classic';if(!['gold','silver'].includes(s.finish))s.finish='gold';
+ if(![16,18,20,22].includes(+s.length))s.length=18;s.length=+s.length;
+ if(s.layer&&(!STYLES[s.layer.style]||!LENGTHS[s.layer.length]))s.layer=null;
+ s.charms=(Array.isArray(s.charms)?s.charms:[]).filter(c=>c&&CH[c.type]).slice(0,MAXC).map(c=>({id:uid(),type:c.type,u:Math.min(.9,Math.max(.1,+c.u||.5)),o:Object.assign({},CH[c.type].o||{},c.o||{}),metal:['gold','silver'].includes(c.metal)?c.metal:'match'}));
+ if(!['shade','velvet','worn'].includes(s.view))s.view='shade';
+ s.step=Math.min(4,Math.max(0,s.step|0));return s}
+function commit(fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();save();renderAll()}
+function save(){window.claude?.hot?.snapshot?.(()=>S)}
+
+/* ---------- price ---------- */
+function lines(s=S){const out=[];const st=STYLES[s.style];
+ out.push([`${st.name} chain, ${GAUGES[s.gauge].name.toLowerCase()}, ${s.length}″, 925 sterling silver`,st.price+GAUGES[s.gauge].price+LEN_PRICE[s.length]]);
+ if(s.finish==='gold')out.push(['Gold plating',GOLD_CHAIN]);
+ if(s.layer){const ls=STYLES[s.layer.style];out.push([`Layer: ${ls.name} chain, ${s.layer.length}″`,Math.round(ls.price*.8)+LEN_PRICE[s.layer.length]+(s.finish==='gold'?GOLD_CHAIN:0)])}
+ s.charms.forEach(c=>{const d=CH[c.type];let p=d.price;const m=s.mix&&c.metal!=='match'?c.metal:s.finish;if(m==='gold')p+=GOLD_CHARM;out.push([charmLabel(c)+(m!==s.finish?` (${m})`:''),p])});
+ if(s.gift)out.push(['Gift box with ribbon',GIFT]);return out}
+const total=s=>lines(s).reduce((a,b)=>a+b[1],0);
+function charmLabel(c){const d=CH[c.type],o=c.o||{};
+ if(c.type==='initial')return `Initial ${o.letter} (${o.style==='pave'?'pavé':'polished'})`;
+ if(c.type==='tag')return `Engraved coin “${(o.text||'').toUpperCase()}”`;
+ if(c.type==='birth')return `${MONTHS[(o.month||1)-1][0]} birthstone`;
+ if(c.type==='heart')return {none:'Polished heart',pave:'Pavé heart',red:'Red enamel heart',blush:'Blush enamel heart'}[o.enamel]||'Heart';
+ if(c.type==='daisy')return {none:'Polished daisy',white:'White daisy',blush:'Blush daisy',lilac:'Lilac daisy'}[o.enamel]||'Daisy';
+ if(c.type==='clover')return `Clover, ${({pearl:'mother of pearl',onyx:'onyx',malachite:'malachite',carnelian:'carnelian'})[o.stone]}`;
+ return d.name}
+
+/* ---------- stage rendering ---------- */
+const stage=$('stage');
+const LEAVES=(()=>{let d='';const br=[[-30,40,35,14],[620,10,150,12],[560,520,215,10],[40,600,-40,9]];
+ br.forEach(([x,y,ang,n])=>{for(let i=0;i<n;i++){const t=i/n,a=ang*Math.PI/180,bx=x+Math.cos(a)*t*260,by=y+Math.sin(a)*t*260,side=i%2?1:-1,la=a+side*1.0,lx=bx+Math.cos(la)*26,ly=by+Math.sin(la)*26,ld=(la*180/Math.PI).toFixed(0);
+  d+=`<ellipse cx="${q(lx)}" cy="${q(ly)}" rx="30" ry="11" transform="rotate(${ld} ${q(lx)} ${q(ly)})"/>`}});return d})();
+const TONES=[['#f0cfb4','#d9a98a'],['#c9906a','#9c6545'],['#8d5b3d','#5e3a25']];
+function renderBg(){
+ const v=S.view;let b='';
+ if(v==='velvet'){b=`<rect width="600" height="600" fill="url(#velv)"/><rect width="600" height="600" filter="url(#grain)"/><path d="M0 470 Q300 455 600 470" stroke="#00000030" stroke-width="2" fill="none"/>`}
+ else if(v==='worn'){const t=TONES[S.tone]||TONES[0];
+  b=`<rect width="600" height="600" fill="url(#wall)"/><defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t[1]}"/><stop offset=".22" stop-color="${t[0]}"/><stop offset="1" stop-color="${mixc(t[0],t[1],.35)}"/></linearGradient><radialGradient id="chest" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <path d="M0 600 L0 318 C40 286 120 266 190 244 C226 232 240 205 243 150 L246 -5 L354 -5 L357 150 C360 205 374 232 410 244 C480 266 560 286 600 318 L600 600Z" fill="url(#skin)"/>
+  <path d="M0 600 L0 318 C40 286 120 266 190 244 C226 232 240 205 243 150 L246 -5 L354 -5 L357 150 C360 205 374 232 410 244 C480 266 560 286 600 318 L600 600Z" fill="url(#chest)"/>
+  <path d="M246 -5 L354 -5 L356 60 C330 90 270 90 244 60Z" fill="${t[1]}" opacity=".55" filter="url(#soft)"/>
+  <path d="M276 270 C240 262 200 262 150 270 M324 270 C360 262 400 262 450 270" stroke="${t[1]}" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round" filter="url(#soft)"/>
+  <path d="M278 266 C240 258 200 258 152 266 M322 266 C360 258 400 258 448 266" stroke="#fff" stroke-width="2" fill="none" opacity=".25" stroke-linecap="round"/>
+  <path d="M300 282 C298 300 300 320 300 330" stroke="${t[1]}" stroke-width="6" opacity=".3" fill="none" filter="url(#soft)"/>`}
+ else b=`<rect width="600" height="600" fill="url(#linen)"/><rect width="600" height="600" filter="url(#grain)"/>`;
+ $('bg').innerHTML=b;
+ $('leaves').innerHTML=v==='velvet'?'':`<g fill="#2e1f24" opacity="${v==='worn'?.16:.2}" filter="url(#soft)">${LEAVES}</g>`;
+ applyLight();
+}
+function applyLight(){const t=S.light/100,a=(-150+t*120)*Math.PI/180;
+ const sh=$('castShadow'),wv=S.view==='worn';sh.setAttribute('dx',q(-Math.cos(a)*(wv?4:9)));sh.setAttribute('dy',q(-Math.sin(a)*(wv?4:9)+2));
+ sh.setAttribute('flood-opacity',S.view==='velvet'?'.55':'.3');
+ $('leafwrap').setAttribute('transform',`translate(${q((t-.5)*70)} ${q((t-.5)*20)})`);
+ $('glow').innerHTML=S.view==='velvet'?'':`<ellipse cx="${q(150+t*300)}" cy="250" rx="230" ry="190" fill="url(#sunspot)" style="mix-blend-mode:soft-light;pointer-events:none"/>`;}
+function renderJewel(s,cv,pfx,selIdx){
+ let out='';
+ if(s.layer){const lc=curve(s.view,s.layer.length);out+=chainSVG(lc,s.layer.style,s.finish,s.gauge==='bold'?'classic':s.gauge)}
+ const ch=chainSVG(cv,s.style,s.finish,s.gauge);
+ let charms='';
+ s.charms.map((c,i)=>[c,i]).sort((a,b)=>a[0].u-b[0].u).forEach(([c,i])=>{const pt=cv.at(c.u*cv.L);
+  charms+=`<g class="ch${i===selIdx?' sel':''}${i===lastDrop&&pfx==='m'?' drop':''}" data-i="${i}" transform="translate(${q(pt.x)} ${q(pt.y)}) scale(${cv.k})"><g class="sw"><rect x="-21" y="-4" width="42" height="56" fill="transparent"/>${i===selIdx?'<rect x="-23" y="-6" width="46" height="60" rx="14" fill="#ffffff22" stroke="#c93a64" stroke-width="1.6" stroke-dasharray="4 3"/>':''}${charmSVG(c,s.finish,pfx+i)}</g></g>`});
+ return {layer:out,chain:ch,charms}
+}
+function renderStage(){
+ const cv=curve(S.view,S.length);const j=renderJewel(S,cv,'m',sel);
+ $('layer2').innerHTML=j.layer;$('chain').innerHTML=j.chain;$('charms').innerHTML=j.charms;lastDrop=-1;
+ const d=S.charms.map(charmLabel).join(', ');
+ stage.setAttribute('aria-label',`${S.finish==='gold'?'Gold plated':'Sterling silver'} ${STYLES[S.style].name.toLowerCase()} necklace, ${S.length} inches${d?', with '+d:''}`);
+}
+function renderCharmsOnly(){const cv=curve(S.view,S.length);$('charms').innerHTML=renderJewel(S,cv,'m',sel).charms}
+
+/* ---------- drag on the stage ---------- */
+let drag=null;
+function svgPt(e){const p=stage.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(stage.getScreenCTM().inverse())}
+function nearest(cv,p){let best=1e9,bi=0;for(let i=0;i<cv.pts.length;i++){const dx=cv.pts[i][0]-p.x,dy=cv.pts[i][1]-p.y,d=dx*dx+dy*dy;if(d<best){best=d;bi=i}}
+ let s=0;for(let i=1;i<=bi;i++)s+=Math.hypot(cv.pts[i][0]-cv.pts[i-1][0],cv.pts[i][1]-cv.pts[i-1][1]);return {u:s/cv.L,d:Math.sqrt(best)}}
+stage.addEventListener('pointerdown',e=>{const g=e.target.closest('.ch');if(!g){if(sel>=0){sel=-1;renderCharmsOnly();renderInsp();}return}
+ const i=+g.dataset.i,p=svgPt(e);drag={i,x:p.x,y:p.y,moved:false,before:JSON.stringify(S),off:false};stage.setPointerCapture(e.pointerId);e.preventDefault()});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(e);
+ if(!drag.moved&&Math.hypot(p.x-drag.x,p.y-drag.y)<4)return;drag.moved=true;
+ const cv=curve(S.view,S.length),n=nearest(cv,{x:p.x,y:p.y-14*cv.k}),c=S.charms[drag.i];
+ drag.off=n.d>80*cv.k+20;$('droptip').classList.toggle('on',drag.off);
+ if(!drag.off)c.u=Math.min(cv.umax,Math.max(cv.umin,n.u));
+ sel=drag.i;renderCharmsOnly();
+ const g=stage.querySelector(`.ch[data-i="${drag.i}"]`);if(g){g.classList.add('drag');if(drag.off){g.setAttribute('transform',`translate(${q(p.x)} ${q(p.y-20*cv.k)}) scale(${cv.k})`);g.setAttribute('opacity','.55')}}});
+function endDrag(){if(!drag)return;const d=drag;drag=null;$('droptip').classList.remove('on');
+ if(!d.moved){sel=sel===d.i?-1:d.i;renderCharmsOnly();renderInsp();if(sel>=0&&S.step!==3)goStep(3);return}
+ hist.push(d.before);
+ if(d.off){S.charms.splice(d.i,1);sel=-1}
+ save();renderAll()}
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+
+/* ---------- charm actions ---------- */
+function addCharm(type){if(S.charms.length>=MAXC){flash(`Up to ${MAXC} charms fit on one necklace.`);return}
+ const cv=curve(S.view,S.length),us=S.charms.map(c=>c.u);let best=.5,bs=-1;
+ for(let u=Math.max(.25,cv.umin);u<=Math.min(.75,cv.umax);u+=.005){const m=us.length?Math.min(...us.map(x=>Math.abs(x-u))):1,score=m-Math.abs(u-.5)*.15;if(score>bs){bs=score;best=u}}
+ commit(()=>{S.charms.push({id:uid(),type,u:best,o:clone(CH[type].o||{}),metal:'match'});sel=S.charms.length-1;lastDrop=sel})}
+function evenOut(){const n=S.charms.length;if(!n)return;commit(()=>{const g=Math.min(.075,.5/n),o=S.charms.map((c,i)=>[c.u,i]).sort((a,b)=>a[0]-b[0]);o.forEach(([,i],k)=>S.charms[i].u=.5+(k-(n-1)/2)*g)})}
+function moveSel(dir){if(sel<0)return;const cv=curve(S.view,S.length);commit(()=>{const c=S.charms[sel];c.u=Math.min(cv.umax,Math.max(cv.umin,c.u+dir*.025))})}
+function flash(t){const d=$('droptip');d.textContent=t;d.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>{d.classList.remove('on');d.textContent='Let go to remove this charm'},1800)}
+
+/* ---------- panel ---------- */
+const STEPS=['Chain','Finish','Length','Charms','Review'];
+function goStep(n){S.step=Math.max(0,Math.min(4,n));save();renderSteps()}
+function renderSteps(){
+ $('steps').innerHTML=STEPS.map((t,i)=>`<button role="tab" data-n="${i}" ${i===S.step?'aria-current="step" aria-selected="true"':'aria-selected="false"'} class="${i<S.step?'done':''}"><b>${i+1}</b>${t}</button>`).join('');
+ document.querySelectorAll('.step').forEach(el=>el.classList.toggle('on',+el.dataset.s===S.step));
+ const last=S.step===4;['next1','next2'].forEach(id=>{$(id).textContent=last?'Request':'Next'});['back1','back2'].forEach(id=>$(id).disabled=S.step===0);
+ if(S.step===4)renderReview();
+}
+function miniChainSVG(style){const cv=MINI[style]||(MINI[style]={L:0});
+ const c=(()=>{const pts=[];for(let i=0;i<=60;i++)pts.push([10+i*2,26+Math.sin(i/60*Math.PI)*12]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=cum[cum.length-1];
+  return {L,pts,k:1.15,at:s=>{let i=0;while(i<cum.length-2&&cum[i+1]<s)i++;const f=(s-cum[i])/(cum[i+1]-cum[i]);const a=pts[i],b=pts[i+1];return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,a:Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}}}})();
+ return `<svg viewBox="0 0 140 56" aria-hidden="true">${chainSVG(c,style,S.finish,'classic')}</svg>`}
+const MINI={};
+function renderPanel(){
+ $('styles').innerHTML=Object.entries(STYLES).map(([k,v])=>`<button class="opt" data-style="${k}" aria-pressed="${S.style===k}">${miniChainSVG(k)}<b>${v.name}</b><small>${v.desc}</small><span class="pr">from ${money(v.price)}</span></button>`).join('');
+ $('gauges').innerHTML=Object.entries(GAUGES).map(([k,v])=>`<button class="chip" data-gauge="${k}" aria-pressed="${S.gauge===k}">${v.name}${v.price?' +'+money(v.price):''}</button>`).join('');
+ $('finishes').innerHTML=[['silver','925 sterling silver','Bright white silver'],['gold','Gold plated','Gold over 925 silver, +'+money(GOLD_CHAIN)]].map(([k,t,s])=>`<button class="opt" data-finish="${k}" aria-pressed="${S.finish===k}"><span class="swatch sw-${k}"></span><span><b>${t}</b><br><small>${s}</small></span></button>`).join('');
+ $('mixes').innerHTML=[[false,'Match the chain'],[true,'Mixed metals']].map(([k,t])=>`<button class="chip" data-mix="${k}" aria-pressed="${S.mix===k}">${t}</button>`).join('');
+ $('lens').innerHTML=[16,18,20,22].map(n=>`<button class="len" data-len="${n}" aria-pressed="${S.length===n}"><b>${n}″</b><span>${LENGTHS[n]}</span><i>${LEN_PRICE[n]?'+'+money(LEN_PRICE[n]):''}</i></button>`).join('');
+ $('layerOn').checked=!!S.layer;$('layerBox').hidden=!S.layer;
+ if(S.layer){$('lStyles').innerHTML=Object.entries(STYLES).map(([k,v])=>`<button class="chip" data-lstyle="${k}" aria-pressed="${S.layer.style===k}">${v.name}</button>`).join('');
+  $('lLens').innerHTML=[16,18,20,22,24].filter(n=>n!==S.length).map(n=>`<button class="chip" data-llen="${n}" aria-pressed="${S.layer.length===n}">${n}″</button>`).join('')}
+ $('cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${cat===k}">${v}</button>`).join('');
+ const m=S.finish;
+ $('tray').innerHTML=Object.entries(CH).filter(([,v])=>cat==='all'||v.cat===cat).map(([k,v])=>`<button class="charm" data-add="${k}" aria-label="Add ${v.name}"><svg viewBox="-25 -2 50 54" aria-hidden="true">${DRAW[k](m,v.o||{},'t'+k)}</svg><b>${v.name}</b><span>${money(v.price+(m==='gold'?GOLD_CHARM:0))}</span></button>`).join('');
+ renderInsp();
+ const t=money(total(S));$('total1').textContent=t;$('total2').textContent=t;
+ $('count').textContent=`${S.charms.length} of ${MAXC} charms`;
+ $('undo').disabled=!hist.length;$('even').disabled=S.charms.length<2;$('clear').disabled=!S.charms.length;
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
+ $('tones').hidden=S.view!=='worn';$('tones').innerHTML=TONES.map((t,i)=>`<button data-tone="${i}" style="background:${t[0]}" aria-label="Skin tone ${i+1}" aria-pressed="${S.tone===i}"></button>`).join('');
+ $('light').value=S.light;
+ if(S.step===4)renderReview();
+}
+function seg2(attr,opts,cur){return `<div class="chips">${opts.map(([k,t])=>`<button class="chip" data-${attr}="${k}" aria-pressed="${cur===k}">${t}</button>`).join('')}</div>`}
+function renderInsp(){
+ const box=$('insp');$('ctool').classList.toggle('on',sel>=0);
+ if(sel<0||!S.charms[sel]){box.innerHTML='';return}
+ const c=S.charms[sel],o=c.o||{},d=CH[c.type];let h=`<div class="insp"><h3>${esc(d.name)}<small>${money(d.price+(metalOf(c,S.finish)==='gold'?GOLD_CHARM:0))}</small></h3>`;
+ if(c.type==='initial')h+=`<div class="label">Letter</div><div class="letters">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ&'.split('').map(l=>`<button data-letter="${l}" aria-pressed="${o.letter===l}">${l}</button>`).join('')}</div><div class="label">Finish</div>`+seg2('istyle',[['pave','Pavé crystals'],['polished','Polished']],o.style);
+ if(c.type==='tag')h+=`<div class="label">Engraving, up to 6 characters</div><input type="text" id="tagText" maxlength="6" value="${esc(o.text||'')}" placeholder="C · 14" autocomplete="off">`;
+ if(c.type==='birth')h+=`<div class="label">Month</div><div class="months">${MONTHS.map((x,i)=>`<button data-month="${i+1}" aria-pressed="${o.month===i+1}"><i style="background:${x[2]}"></i>${x[0].slice(0,3)} · ${x[1]}</button>`).join('')}</div>`;
+ if(c.type==='daisy')h+=`<div class="label">Petals</div>`+seg2('enamel',[['white','White enamel'],['blush','Blush enamel'],['lilac','Lilac enamel'],['none','Polished']],o.enamel);
+ if(c.type==='heart')h+=`<div class="label">Finish</div>`+seg2('enamel',[['none','Polished'],['pave','Pavé'],['red','Red enamel'],['blush','Blush enamel']],o.enamel);
+ if(c.type==='clover')h+=`<div class="label">Stone</div>`+seg2('stone',[['pearl','Mother of pearl'],['onyx','Onyx'],['malachite','Malachite'],['carnelian','Carnelian']],o.stone);
+ if(S.mix)h+=`<div class="label">Metal</div>`+seg2('cmetal',[['match','Match chain'],['silver','Silver'],['gold','Gold plated']],c.metal||'match');
+ h+=`<div class="acts"><button class="btn" data-act="left">Move left</button><button class="btn" data-act="right">Move right</button><button class="btn" data-act="dup">Add another</button><button class="btn" data-act="del">Remove</button><button class="btn" data-act="done">Done</button></div></div>`;
+ const keep=document.activeElement&&document.activeElement.id==='tagText';box.innerHTML=h;
+ if(keep){const t=$('tagText');t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+}
+function renderReview(){
+ $('sum').innerHTML=lines().map(([l,p])=>`<tr><td>${esc(l)}</td><td>${money(p)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td>${money(total(S))}</td></tr>`;
+ $('gift').checked=S.gift;$('noteWrap').hidden=!S.gift;if(document.activeElement!==$('giftNote'))$('giftNote').value=S.note;
+ if(document.activeElement!==$('codeIn'))$('codeIn').value=encode(S);
+ renderSaved();
+}
+function renderAll(){renderStage();renderPanel();renderSteps()}
+
+/* ---------- design codes and saving ---------- */
+function encode(s){const o={s:s.style,g:s.gauge,f:s.finish,x:s.mix?1:0,l:s.length,y:s.layer?[s.layer.style,s.layer.length]:0,c:s.charms.map(c=>[c.type,+c.u.toFixed(3),c.o||{},c.metal==='match'?0:c.metal])};
+ return 'CHH-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'')}
+function decode(code){const b=code.trim().replace(/^CHH-/i,'');const o=JSON.parse(decodeURIComponent(escape(atob(b))));
+ return {style:o.s,gauge:o.g,finish:o.f,mix:!!o.x,length:o.l,layer:o.y?{style:o.y[0],length:o.y[1]}:null,charms:(o.c||[]).map(a=>({type:a[0],u:a[1],o:a[2],metal:a[3]||'match'}))}}
+function loadDesign(d){commit(()=>{const keep={view:S.view,light:S.light,tone:S.tone,gift:S.gift,note:S.note,step:S.step};S=norm(Object.assign({},d,keep));sel=-1})}
+const KEY='chhaya-designs';
+function getSaved(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function setSaved(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+function renderSaved(){const a=getSaved();$('saved').innerHTML=a.length?`<div class="label" style="margin:6px 0 0">Saved on this device</div>`+a.map((d,i)=>`<div><span>${esc(d.name)} · ${money(d.total)}</span><button data-open="${i}">Open</button><button data-del="${i}">Delete</button></div>`).join(''):''}
+
+/* ---------- dialogs ---------- */
+function dialog(html){$('dlgBody').innerHTML=html;const d=$('dlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+$('dlgClose').onclick=()=>$('dlg').close?$('dlg').close():$('dlg').removeAttribute('open');
+function picture(){
+ const svg=stage.cloneNode(true);svg.setAttribute('width','1200');svg.setAttribute('height','1200');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ svg.querySelectorAll('.sel rect[stroke-dasharray]').forEach(r=>r.remove());
+ const str=new XMLSerializer().serializeToString(svg),src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+ const img=new Image();img.onload=()=>{let url=src;try{const cv=document.createElement('canvas');cv.width=cv.height=1200;const x=cv.getContext('2d');x.drawImage(img,0,0,1200,1200);x.fillStyle='rgba(255,255,255,.85)';x.font='italic 600 54px "Cormorant Garamond", Georgia, serif';x.fillText('Chhaya',44,1150);url=cv.toDataURL('image/png')}catch(e){}
+  dialog(`<h3>Your necklace</h3><p class="note" style="margin:0">Press and hold the picture to save or share it, or right-click and save it on a computer.</p><img src="${url}" alt="Picture of your necklace">`)};
+ img.onerror=()=>dialog(`<h3>Picture not ready</h3><p>This browser couldn't draw the picture. A screenshot of the preview works just as well.</p>`);img.src=src}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.n!==undefined&&b.closest('#steps'))return goStep(+D.n);
+ if(D.style)return commit(()=>S.style=D.style);
+ if(D.gauge)return commit(()=>S.gauge=D.gauge);
+ if(D.finish)return commit(()=>S.finish=D.finish);
+ if(D.mix)return commit(()=>S.mix=D.mix==='true');
+ if(D.len)return commit(()=>{S.length=+D.len;if(S.layer&&S.layer.length===S.length)S.layer.length=S.length===22?20:S.length+2});
+ if(D.lstyle)return commit(()=>S.layer.style=D.lstyle);
+ if(D.llen)return commit(()=>S.layer.length=+D.llen);
+ if(D.cat){cat=D.cat;return renderPanel()}
+ if(D.add)return addCharm(D.add);
+ if(D.v)return commit(()=>{S.view=D.v;renderBg()});
+ if(D.tone!==undefined)return commit(()=>{S.tone=+D.tone;renderBg()});
+ const c=S.charms[sel];
+ if(c){if(D.letter)return commit(()=>c.o.letter=D.letter);
+  if(D.istyle)return commit(()=>c.o.style=D.istyle);
+  if(D.month)return commit(()=>c.o.month=+D.month);
+  if(D.enamel)return commit(()=>c.o.enamel=D.enamel);
+  if(D.stone)return commit(()=>c.o.stone=D.stone);
+  if(D.cmetal)return commit(()=>c.metal=D.cmetal);
+  if(D.act==='left')return moveSel(-1);if(D.act==='right')return moveSel(1);
+  if(D.act==='dup'){if(S.charms.length>=MAXC)return flash(`Up to ${MAXC} charms fit on one necklace.`);return commit(()=>{const n=clone(c);n.id=uid();n.u=Math.min(.85,c.u+.06);S.charms.push(n);sel=S.charms.length-1;lastDrop=sel})}
+  if(D.act==='del')return commit(()=>{S.charms.splice(sel,1);sel=-1});
+  if(D.act==='done'){sel=-1;renderCharmsOnly();return renderInsp()}}
+ if(D.open!==undefined){const d=getSaved()[+D.open];if(d)try{loadDesign(decode(d.code))}catch(err){}return}
+ if(D.del!==undefined){const a=getSaved();a.splice(+D.del,1);setSaved(a);return renderSaved()}
+ if(D.fav!==undefined){const f=FAVS[+D.fav];loadDesign(f.d);document.getElementById('design').scrollIntoView({behavior:'smooth'});return}
+});
+$('tLeft').onclick=()=>moveSel(-1);$('tRight').onclick=()=>moveSel(1);
+$('tDel').onclick=()=>{if(sel>=0)commit(()=>{S.charms.splice(sel,1);sel=-1})};
+$('tDup').onclick=()=>{const c=S.charms[sel];if(!c)return;if(S.charms.length>=MAXC)return flash(`Up to ${MAXC} charms fit on one necklace.`);commit(()=>{const n=clone(c);n.id=uid();n.u=Math.min(.85,c.u+.06);S.charms.push(n);sel=S.charms.length-1;lastDrop=sel})};
+$('tEdit').onclick=()=>{goStep(3);$('insp').scrollIntoView({behavior:'smooth',block:'center'})};
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());sel=-1;save();renderBg();renderAll()};
+$('even').onclick=evenOut;
+$('clear').onclick=()=>commit(()=>{S.charms=[];sel=-1});
+$('surprise').onclick=()=>{const r=a=>a[Math.floor(Math.random()*a.length)],types=Object.keys(CH),n=3+Math.floor(Math.random()*3),cs=[];
+ for(let i=0;i<n;i++){const t=r(types),o=clone(CH[t].o||{});if(t==='initial')o.letter=r('ABCDEFGHIJKLMNOPRSTVY'.split(''));if(t==='birth')o.month=1+Math.floor(Math.random()*12);if(t==='heart')o.enamel=r(['none','pave','red','blush']);if(t==='clover')o.stone=r(Object.keys(STONES));if(t==='daisy')o.enamel=r(['white','blush','lilac','none']);cs.push({type:t,o,u:.5+(i-(n-1)/2)*.07})}
+ loadDesign({style:r(Object.keys(STYLES)),gauge:r(['fine','classic','classic','bold']),finish:r(['gold','silver']),length:r([16,18,18,20]),charms:cs})};
+$('light').oninput=e=>{S.light=+e.target.value;applyLight();save()};
+$('layerOn').onchange=e=>commit(()=>S.layer=e.target.checked?{style:S.style==='cable'?'satellite':'cable',length:S.length>=22?S.length-4:S.length+2}:null);
+$('gift').onchange=e=>commit(()=>S.gift=e.target.checked);
+$('giftNote').oninput=e=>{S.note=e.target.value;save()};
+document.addEventListener('input',e=>{if(e.target.id==='tagText'){const c=S.charms[sel];if(!c)return;c.o.text=e.target.value.replace(/[<>]/g,'');save();renderCharmsOnly();renderPanelTotals()}});
+function renderPanelTotals(){const t=money(total(S));$('total1').textContent=t;$('total2').textContent=t}
+const next=()=>{if(S.step<4)goStep(S.step+1);else request();window.innerWidth<900&&document.querySelector('.panel').scrollIntoView({behavior:'smooth'})};
+const back=()=>goStep(S.step-1);
+$('next1').onclick=$('next2').onclick=next;$('back1').onclick=$('back2').onclick=back;
+$('copyCode').onclick=async()=>{const v=encode(S);$('codeIn').value=v;try{await navigator.clipboard.writeText(v);$('copyCode').textContent='Copied'}catch(e){$('codeIn').select();$('copyCode').textContent='Selected'}setTimeout(()=>$('copyCode').textContent='Copy',1600)};
+$('loadCode').onclick=()=>{try{loadDesign(decode($('codeIn').value))}catch(e){dialog(`<h3>That code didn't open</h3><p>Check that the whole code was copied, starting with CHH-.</p>`)}};
+$('saveD').onclick=()=>{const a=getSaved();const name=`${STYLES[S.style].name}, ${S.finish==='gold'?'gold':'silver'}, ${S.charms.length} charm${S.charms.length===1?'':'s'}`;a.unshift({name,code:encode(S),total:total(S)});if(setSaved(a.slice(0,12))){$('saveD').textContent='Saved';setTimeout(()=>$('saveD').textContent='Save design',1600);renderSaved()}else dialog(`<h3>Couldn't save here</h3><p>This browser won't keep designs. Copy the design code instead.</p>`)};
+$('imgBtn').onclick=picture;
+function request(){dialog(`<h3>Almost yours</h3><p>This is a prototype, so nothing is ordered and no payment is taken. In the live shop, this button would send your design to Chhaya to make.</p><table class="sum">${lines().map(([l,p])=>`<tr><td>${esc(l)}</td><td>${money(p)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${money(total(S))}</td></tr></table><p class="note">Design code: ${esc(encode(S))}</p>`)}
+$('request').onclick=request;
+document.addEventListener('keydown',e=>{if(sel<0||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')moveSel(-1);else if(e.key==='ArrowRight')moveSel(1);else if(e.key==='Delete'||e.key==='Backspace'){commit(()=>{S.charms.splice(sel,1);sel=-1})}else if(e.key==='Escape'){sel=-1;renderCharmsOnly();renderInsp()}});
+
+/* ---------- favourites ---------- */
+const FAVS=[
+ {n:'Her initial',t:'Paperclip, gold plated, 18″',d:{style:'paperclip',finish:'gold',length:18,charms:[{type:'pearl',u:.38},{type:'lily',u:.45},{type:'initial',u:.53,o:{letter:'C',style:'pave'}},{type:'bow',u:.62}]}},
+ {n:'Shaded garden',t:'Cable, gold plated, 18″',d:{style:'cable',finish:'gold',length:18,charms:[{type:'daisy',u:.36,o:{enamel:'white'}},{type:'butterfly',u:.44},{type:'lily',u:.52},{type:'pearl',u:.6},{type:'daisy',u:.67,o:{enamel:'blush'}}]}},
+ {n:'Night sky',t:'Satellite, sterling silver, 20″',d:{style:'satellite',finish:'silver',length:20,charms:[{type:'star',u:.4},{type:'moon',u:.47},{type:'birth',u:.54,o:{month:9}},{type:'star',u:.61}]}},
+ {n:'Lucky charms',t:'Figaro, gold plated, 18″',d:{style:'figaro',finish:'gold',length:18,charms:[{type:'eye',u:.37},{type:'clover',u:.45,o:{stone:'malachite'}},{type:'heart',u:.53,o:{enamel:'red'}},{type:'cherry',u:.61}]}},
+ {n:'Pearl and shell',t:'Rope, gold plated, 16″',d:{style:'rope',finish:'gold',length:16,charms:[{type:'shell',u:.42},{type:'baroque',u:.5},{type:'pearl',u:.58}]}},
+ {n:'Layered monogram',t:'Box and cable, mixed metals, 16″ and 20″',d:{style:'box',finish:'silver',mix:true,length:16,layer:{style:'cable',length:20},charms:[{type:'tag',u:.44,o:{text:'C·K'},metal:'gold'},{type:'initial',u:.52,o:{letter:'C',style:'polished'},metal:'gold'},{type:'birth',u:.59,o:{month:10}}]}}];
+function renderFavs(){const keep=S;$('favs').innerHTML=FAVS.map((f,i)=>{const s=norm(Object.assign({},f.d,{view:'shade'}));S=s;const cv=curve('shade',s.length),j=renderJewel(s,cv,'f'+i,-1);S=keep;
+ return `<button class="fav" data-fav="${i}"><svg viewBox="40 0 520 560" aria-hidden="true"><rect x="0" y="0" width="600" height="600" fill="url(#linen)"/><g fill="#2e1f24" opacity=".16" filter="url(#soft)">${LEAVES}</g><g filter="url(#cast)">${j.layer}${j.chain}${j.charms}</g></svg><div><b>${f.n}</b><span>${f.t} · ${money(total(s))}</span></div></button>`}).join('')}
+
+/* ---------- start ---------- */
+$('defs').innerHTML=defsSVG();
+function start(data){S=norm(data&&data.style?data:null);renderBg();renderAll();renderFavs()}
+const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
