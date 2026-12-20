@@ -38,6 +38,14 @@ a{color:inherit}
 .stagewrap{position:sticky;top:76px}
 .stagebox{position:relative;border-radius:22px;overflow:hidden;background:#e7ddd2;box-shadow:0 20px 50px -24px #2b1d3380}
 #stage{display:block;width:100%;height:auto;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+#v3{position:absolute;inset:0;background:#e8ded2}
+#v3 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#v3 canvas:active{cursor:grabbing}
+.hint3{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#ffffffd9;color:#2a1b2e;border-radius:999px;padding:7px 14px;font-size:13px;white-space:nowrap;box-shadow:0 2px 10px #0002;pointer-events:none}
+.reset3{position:absolute;right:12px;bottom:12px;border:0;background:#ffffffd9;color:#2a1b2e;border-radius:999px;padding:8px 14px;font-size:13px;min-height:36px;box-shadow:0 2px 10px #0002}
+.load3{position:absolute;inset:0;display:grid;place-items:center;color:#6c5d70;font-size:15px;pointer-events:none}
+.stagebox.is3d #stage{visibility:hidden}
+.stagebox.is3d .hint3.off{display:none}
 .stagetop{position:absolute;inset:12px 12px auto 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
 .stagetop>*{pointer-events:auto}
 .seg{display:inline-flex;background:#ffffffd9;border-radius:999px;padding:3px;box-shadow:0 2px 10px #0002;color:#2a1b2e}
@@ -191,7 +199,7 @@ dialog img{width:100%;border-radius:14px;display:block;margin:10px 0}
  .top nav{display:none}
  .light input{width:70px}
 }
-@media(max-width:480px){.seg button{padding:6px 10px;font-size:13px}.light span{display:none}.finish{grid-template-columns:1fr}}
+@media(max-width:480px){.hint3{font-size:12px;bottom:58px}.seg button{padding:6px 10px;font-size:13px}.light span{display:none}.finish{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -203,7 +211,7 @@ dialog img{width:100%;border-radius:14px;display:block;margin:10px 0}
 <main>
 <section class="maker" id="design">
  <div class="stagewrap">
-  <div class="stagebox">
+  <div class="stagebox" id="sbox">
    <svg id="stage" viewBox="0 0 600 600" role="img" aria-label="Your necklace">
     <defs id="defs"></defs>
     <g id="bg"></g>
@@ -211,9 +219,10 @@ dialog img{width:100%;border-radius:14px;display:block;margin:10px 0}
     <g id="jewel" filter="url(#cast)"><g id="layer2"></g><g id="chain"></g><g id="charms"></g></g>
     <g id="glow"></g>
    </svg>
+   <div id="v3" hidden><canvas id="c3" aria-label="3D view of your necklace. Drag to rotate, scroll or pinch to zoom."></canvas><div class="load3" id="load3">Polishing the 3D view…</div><div class="hint3" id="hint3">Drag to rotate · Scroll or pinch to zoom · Tap a charm</div><button class="reset3" id="reset3">Reset view</button></div>
    <div class="stagetop">
     <div class="seg" id="views" role="group" aria-label="View">
-     <button data-v="shade">In the shade</button><button data-v="velvet">Velvet</button><button data-v="worn">Worn</button>
+     <button data-v="3d">3D</button><button data-v="shade">In the shade</button><button data-v="velvet">Velvet</button><button data-v="worn">Worn</button>
     </div>
     <div class="tones" id="tones" hidden></div>
     <label class="light"><span>Light</span><input type="range" id="light" min="0" max="100" aria-label="Move the light"></label>
@@ -507,14 +516,14 @@ function metalOf(c,chainMetal){return (S.mix&&c.metal&&c.metal!=='match')?c.meta
 /* ---------- state ---------- */
 const DEFAULT={style:'paperclip',gauge:'classic',finish:'gold',mix:false,length:18,layer:null,
  charms:[{type:'pearl',u:.38},{type:'lily',u:.45},{type:'initial',u:.53,o:{letter:'C',style:'pave'}},{type:'bow',u:.62}],
- gift:false,note:'',view:'shade',light:35,tone:0,step:0};
-let S,hist=[],sel=-1,cat='all',lastDrop=-1;
+ gift:false,note:'',view:'3d',light:35,tone:0,step:0};
+let S,hist=[],sel=-1,cat='all',lastDrop=-1,no3d=false,ok3d=false;
 function norm(st){const s=Object.assign(clone(DEFAULT),st||{});
  if(!STYLES[s.style])s.style='paperclip';if(!GAUGES[s.gauge])s.gauge='classic';if(!['gold','silver'].includes(s.finish))s.finish='gold';
  if(![16,18,20,22].includes(+s.length))s.length=18;s.length=+s.length;
  if(s.layer&&(!STYLES[s.layer.style]||!LENGTHS[s.layer.length]))s.layer=null;
  s.charms=(Array.isArray(s.charms)?s.charms:[]).filter(c=>c&&CH[c.type]).slice(0,MAXC).map(c=>({id:uid(),type:c.type,u:Math.min(.9,Math.max(.1,+c.u||.5)),o:Object.assign({},CH[c.type].o||{},c.o||{}),metal:['gold','silver'].includes(c.metal)?c.metal:'match'}));
- if(!['shade','velvet','worn'].includes(s.view))s.view='shade';
+ if(!['3d','shade','velvet','worn'].includes(s.view)||(s.view==='3d'&&no3d))s.view=no3d?'shade':'3d';
  s.step=Math.min(4,Math.max(0,s.step|0));return s}
 function commit(fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();save();renderAll()}
 function save(){window.claude?.hot?.snapshot?.(()=>S)}
@@ -544,7 +553,7 @@ const LEAVES=(()=>{let d='';const br=[[-30,40,35,14],[620,10,150,12],[560,520,21
 const WORNZ='translate(300 290) scale(1.75) translate(-300 -235)';
 const TONES=[['#f0cfb4','#d9a98a'],['#c9906a','#9c6545'],['#8d5b3d','#5e3a25']];
 function renderBg(){
- const v=S.view;let b='';
+ const v=S.view;let b='';const is3=v==='3d';$('sbox').classList.toggle('is3d',is3);$('v3').hidden=!is3;if(is3){$('bg').innerHTML='';$('leaves').innerHTML='';$('glow').innerHTML='';window.CHH3D?.render();return}
  if(v==='velvet'){b=`<rect width="600" height="600" fill="url(#velv)"/><rect width="600" height="600" filter="url(#grain)"/>`}
  else if(v==='worn'){const t=TONES[S.tone]||TONES[0],body='M0 600 L0 318 C40 286 120 266 190 244 C226 232 240 205 243 150 L246 -5 L354 -5 L357 150 C360 205 374 232 410 244 C480 266 560 286 600 318 L600 600Z';
   b=`<rect width="600" height="600" fill="url(#wall)"/><g transform="${WORNZ}"><defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t[1]}"/><stop offset=".25" stop-color="${t[0]}"/><stop offset="1" stop-color="${mixc(t[0],t[1],.3)}"/></linearGradient><radialGradient id="chest" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="dress" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3054"/><stop offset="1" stop-color="#241629"/></linearGradient></defs>
@@ -562,7 +571,7 @@ function renderBg(){
  $('leaves').innerHTML=v==='velvet'?'':`<g fill="#2e1f24" opacity="${v==='worn'?.16:.2}" filter="url(#soft)">${LEAVES}</g>`;
  applyLight();
 }
-function applyLight(){const t=S.light/100,a=(-150+t*120)*Math.PI/180;
+function applyLight(){window.CHH3D?.light(S.light);const t=S.light/100,a=(-150+t*120)*Math.PI/180;
  const sh=$('castShadow'),wv=S.view==='worn';sh.setAttribute('dx',q(-Math.cos(a)*(wv?4:9)));sh.setAttribute('dy',q(-Math.sin(a)*(wv?4:9)+2));
  sh.setAttribute('flood-opacity',S.view==='velvet'?'.55':'.3');
  $('leafwrap').setAttribute('transform',`translate(${q((t-.5)*70)} ${q((t-.5)*20)})`);
@@ -578,11 +587,12 @@ function renderJewel(s,cv,pfx,selIdx){
 }
 function renderStage(){
  const cv=curve(S.view,S.length);const j=renderJewel(S,cv,'m',sel);
+ if(S.view==='3d'){window.CHH3D?.render();$('hint3').classList.toggle('off',sel>=0)}
  $('layer2').innerHTML=j.layer;$('chain').innerHTML=j.chain;$('charms').innerHTML=j.charms;lastDrop=-1;
  const d=S.charms.map(charmLabel).join(', ');
  stage.setAttribute('aria-label',`${S.finish==='gold'?'Gold plated':'Sterling silver'} ${STYLES[S.style].name.toLowerCase()} necklace, ${S.length} inches${d?', with '+d:''}`);
 }
-function renderCharmsOnly(){const cv=curve(S.view,S.length);$('charms').innerHTML=renderJewel(S,cv,'m',sel).charms}
+function renderCharmsOnly(){const cv=curve(S.view,S.length);$('charms').innerHTML=renderJewel(S,cv,'m',sel).charms;if(S.view==='3d'){window.CHH3D?.render();$('hint3').classList.toggle('off',sel>=0)}}
 
 /* ---------- drag on the stage ---------- */
 let drag=null;
@@ -688,6 +698,7 @@ function renderSaved(){const a=getSaved();$('saved').innerHTML=a.length?`<div cl
 function dialog(html){$('dlgBody').innerHTML=html;const d=$('dlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 $('dlgClose').onclick=()=>$('dlg').close?$('dlg').close():$('dlg').removeAttribute('open');
 function picture(){
+ if(S.view==='3d'&&window.CHH3D){let url='';try{url=window.CHH3D.snapshot()}catch(e){}if(url)return dialog(`<h3>Your necklace</h3><p class="note" style="margin:0">Press and hold the picture to save or share it, or right-click and save it on a computer.</p><img src="${url}" alt="Picture of your necklace">`)}
  const svg=stage.cloneNode(true);svg.setAttribute('width','1200');svg.setAttribute('height','1200');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
  svg.querySelectorAll('.sel rect[stroke-dasharray]').forEach(r=>r.remove());
  const str=new XMLSerializer().serializeToString(svg),src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
@@ -762,11 +773,24 @@ const FAVS=[
 function renderFavs(){const keep=S;$('favs').innerHTML=FAVS.map((f,i)=>{const s=norm(Object.assign({},f.d,{view:'shade'}));S=s;const cv=curve('shade',s.length),j=renderJewel(s,cv,'f'+i,-1);S=keep;
  return `<button class="fav" data-fav="${i}"><svg viewBox="40 0 520 560" aria-hidden="true"><rect x="0" y="0" width="600" height="600" fill="url(#linen)"/><g fill="#2e1f24" opacity=".16" filter="url(#soft)">${LEAVES}</g><g filter="url(#cast)">${j.layer}${j.chain}${j.charms}</g></svg><div><b>${f.n}</b><span>${f.t} · ${money(total(s))}</span></div></button>`}).join('')}
 
+/* ---------- bridge for the 3D view (three-view.js) ---------- */
+window.CHH={get S(){return S},get sel(){return sel},curve,DRAW,METAL,MONTHS,
+ metalOf:c=>metalOf(c,S.finish),
+ select(i){sel=i;renderInsp();renderCharmsOnly();if(i>=0&&S.step!==3)goStep(3)},
+ nearestU(x,y){const cv=curve('3d',S.length),n=nearest(cv,{x,y});return {u:Math.min(cv.umax,Math.max(cv.umin,n.u)),d:n.d}},
+ snapshot:()=>JSON.stringify(S),
+ finishDrag(before,rm){hist.push(before);if(rm>=0){S.charms.splice(rm,1);sel=-1}save();renderAll()},
+ tip(on){$('droptip').classList.toggle('on',on)},
+ ready(ok){ok3d=ok;$('load3').hidden=true;if(!ok){no3d=true;document.querySelector('#views [data-v="3d"]').hidden=true;if(S&&S.view==='3d'){S.view='shade';renderBg();renderAll()}}else if(S&&S.view==='3d')renderAll()}};
+setTimeout(()=>{if(!ok3d&&!no3d)window.CHH.ready(false)},15000);
+
 /* ---------- start ---------- */
 $('defs').innerHTML=defsSVG();
 function start(data){S=norm(data&&data.style?data:null);renderBg();renderAll();renderFavs()}
 const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
 }
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="three-view.js" onerror="window.CHH&&window.CHH.ready(false)"></script>
 </body>
 </html>
