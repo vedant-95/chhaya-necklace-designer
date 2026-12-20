@@ -15,7 +15,7 @@ const to3 = (x, y) => new THREE.Vector3((x - 300) / 100, 0, (y - OZ) / 100);
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({canvas, antialias: true});
-} catch (e) { C.ready(false); throw e; }
+} catch (e) { C.ready(false, 'webgl: ' + e.message); throw e; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;

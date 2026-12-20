@@ -331,6 +331,7 @@ dialog img{width:100%;border-radius:14px;display:block;margin:10px 0}
 
 <dialog id="dlg"><div id="dlgBody"></div><div class="acts"><button class="btn dark" id="dlgClose">Close</button></div></dialog>
 
+<script>window.__errs=[];addEventListener('error',e=>window.__errs.push((e.message||'load error')+' '+((e.target&&e.target.src)||'')),true);</script>
 <script>
 {
 /* ---------- data ---------- */
@@ -781,8 +782,8 @@ window.CHH={get S(){return S},get sel(){return sel},curve,DRAW,METAL,MONTHS,
  snapshot:()=>JSON.stringify(S),
  finishDrag(before,rm){hist.push(before);if(rm>=0){S.charms.splice(rm,1);sel=-1}save();renderAll()},
  tip(on){$('droptip').classList.toggle('on',on)},
- ready(ok){ok3d=ok;$('load3').hidden=true;if(!ok){no3d=true;document.querySelector('#views [data-v="3d"]').hidden=true;if(S&&S.view==='3d'){S.view='shade';renderBg();renderAll()}}else if(S&&S.view==='3d')renderAll()}};
-setTimeout(()=>{if(!ok3d&&!no3d)window.CHH.ready(false)},15000);
+ ready(ok,why){ok3d=ok;if(!ok&&/debug/.test(location.search)){const d=document.createElement('p');d.id='dbg';d.textContent='3D off: '+(why||'')+' | '+(window.__errs||[]).join(' | ');document.querySelector('.stagefoot').append(d)}$('load3').hidden=true;if(!ok){no3d=true;document.querySelector('#views [data-v="3d"]').hidden=true;if(S&&S.view==='3d'){S.view='shade';renderBg();renderAll()}}else if(S&&S.view==='3d')renderAll()}};
+setTimeout(()=>{if(!ok3d&&!no3d)window.CHH.ready(false,'timeout')},15000);
 
 /* ---------- start ---------- */
 $('defs').innerHTML=defsSVG();
@@ -791,6 +792,6 @@ const h=window.claude?.hot;h?.ready?h.ready(start):start(h?.data??{});
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="three-view.js" onerror="window.CHH&&window.CHH.ready(false)"></script>
+<script type="module" src="three-view.js" onerror="window.CHH&&window.CHH.ready(false,'module failed to load')"></script>
 </body>
 </html>
