@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chhaya · Design your necklace</title>
-<meta name="claude:search" content="A necklace designer for Chhaya, a jewelry studio themed on light and shade. Pick a 925 sterling silver chain style, finish, length and an optional layer, then add charms such as initials, pearls, birthstones, flowers and celestial shapes, drag them along the chain and see the price update. Works like an online ring configurator or charm bar builder, drawn on linen in dappled leaf shadow.">
+<title>छाया · Design your necklace</title>
+<meta name="claude:search" content="A necklace designer for Chhaya (छाया), a jewelry studio themed on light and shade. Pick a 925 sterling silver chain style, finish, length and an optional layer, then add charms such as initials, pearls, birthstones, flowers and celestial shapes, drag them along the chain and see the price update. Works like an online ring configurator or charm bar builder, drawn on linen in dappled leaf shadow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&family=Playfair+Display:wght@900&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
@@ -27,9 +27,8 @@ a{color:inherit}
 /* header */
 .top{background:var(--plum);color:#f6eef7;position:sticky;top:0;z-index:20}
 .top .in{max-width:1240px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
-.logo b{font:italic 600 30px/1 "Cormorant Garamond",serif;letter-spacing:.01em}
-.logo span{font:15px/1 "Tiro Devanagari Hindi",serif;opacity:.7}
+.logo{display:flex;align-items:center;text-decoration:none}
+.logo b{font:400 32px/1.15 "Tiro Devanagari Hindi",serif;font-weight:400;padding-top:4px}
 .top nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
 .top nav a{text-decoration:none;opacity:.8;font-size:15px;padding:6px 0}
 .top nav a:hover,.top nav a[aria-current]{opacity:1;box-shadow:inset 0 -2px var(--sun)}
@@ -197,7 +196,7 @@ dialog img{width:100%;border-radius:14px;display:block;margin:10px 0}
 </head>
 <body>
 <header class="top"><div class="in">
- <a class="logo" href="#design" aria-label="Chhaya home"><b>Chhaya</b><span>छाया</span></a>
+ <a class="logo" href="#design" aria-label="छाया home" lang="hi"><b>छाया</b></a>
  <nav aria-label="Main"><a href="#design" aria-current="page">Design yours</a><a href="#favourites">Favourites</a><a href="#how">How it works</a><a href="#care">Materials &amp; care</a></nav>
 </div></header>
 
@@ -316,7 +315,7 @@ dialog img{width:100%;border-radius:14px;display:block;margin:10px 0}
 </main>
 
 <footer><div class="in">
- <a class="logo" href="#design"><b>Chhaya</b><span>छाया</span></a>
+ <a class="logo" href="#design" lang="hi"><b>छाया</b></a>
  <p>Jewelry in light and shade. A prototype: placeholder brand and sample prices.</p>
  <p class="by">Website built by <a href="https://vedant-95.github.io">Vedant Kshirsagar</a></p>
 </div></footer>
@@ -692,7 +691,7 @@ function picture(){
  const svg=stage.cloneNode(true);svg.setAttribute('width','1200');svg.setAttribute('height','1200');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
  svg.querySelectorAll('.sel rect[stroke-dasharray]').forEach(r=>r.remove());
  const str=new XMLSerializer().serializeToString(svg),src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
- const img=new Image();img.onload=()=>{let url=src;try{const cv=document.createElement('canvas');cv.width=cv.height=1200;const x=cv.getContext('2d');x.drawImage(img,0,0,1200,1200);x.fillStyle='rgba(255,255,255,.85)';x.font='italic 600 54px "Cormorant Garamond", Georgia, serif';x.fillText('Chhaya',44,1150);url=cv.toDataURL('image/png')}catch(e){}
+ const img=new Image();img.onload=()=>{let url=src;try{const cv=document.createElement('canvas');cv.width=cv.height=1200;const x=cv.getContext('2d');x.drawImage(img,0,0,1200,1200);x.fillStyle='rgba(255,255,255,.85)';x.font='56px "Tiro Devanagari Hindi", serif';x.fillText('छाया',44,1150);url=cv.toDataURL('image/png')}catch(e){}
   dialog(`<h3>Your necklace</h3><p class="note" style="margin:0">Press and hold the picture to save or share it, or right-click and save it on a computer.</p><img src="${url}" alt="Picture of your necklace">`)};
  img.onerror=()=>dialog(`<h3>Picture not ready</h3><p>This browser couldn't draw the picture. A screenshot of the preview works just as well.</p>`);img.src=src}
 
