@@ -9,7 +9,7 @@ import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 
 const C = window.CHH;
 const wrap = document.getElementById('v3'), canvas = document.getElementById('c3');
-const OZ = 80;                       // 2D y that maps to the scene's z = 0
+const OZ = 110;                       // 2D y that maps to the scene's z = 0
 const to3 = (x, y) => new THREE.Vector3((x - 300) / 100, 0, (y - OZ) / 100);
 
 let renderer;
@@ -19,7 +19,7 @@ try {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.9;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -31,9 +31,10 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
 const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-cam.position.set(0, 8.8, 6.4);
+const narrow = wrap.parentElement.clientWidth < 520;
+cam.position.set(0, narrow ? 5.3 : 6.4, narrow ? 7.1 : 7.4);
 const controls = new OrbitControls(cam, canvas);
-controls.target.set(0, 0, 0.45);
+controls.target.set(0, 0, narrow ? 1.6 : 1.05);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.enablePan = false;
@@ -46,7 +47,7 @@ controls.saveState();
 
 /* lights: soft sky, one warm sun that throws real shadows */
 scene.add(new THREE.HemisphereLight(0xfff6ea, 0x8f7f70, 0.55));
-const sun = new THREE.DirectionalLight(0xfff0d8, 2.2);
+const sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, {left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30});
@@ -79,7 +80,7 @@ function dapple() {
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return tex;
 }
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshStandardMaterial({map: dapple(), roughness: 0.95}));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshStandardMaterial({map: dapple(), roughness: 0.95, envMapIntensity: 0.35}));
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
@@ -87,10 +88,10 @@ scene.add(ground);
 /* materials */
 const MAT = {};
 const metal = m => MAT['m' + m] || (MAT['m' + m] = new THREE.MeshPhysicalMaterial({
-  color: m === 'gold' ? 0xe8bb62 : 0xe3e6ea, metalness: 1, roughness: m === 'gold' ? 0.22 : 0.18, envMapIntensity: 1.3}));
+  color: m === 'gold' ? 0xdca545 : 0xdfe2e7, metalness: 1, roughness: m === 'gold' ? 0.26 : 0.2, envMapIntensity: 1}));
 const pearl = new THREE.MeshPhysicalMaterial({color: 0xf5ede6, roughness: 0.3, sheen: 1, sheenColor: new THREE.Color(0xffd7e4),
   sheenRoughness: 0.35, iridescence: 0.5, iridescenceIOR: 1.6, clearcoat: 0.7, clearcoatRoughness: 0.18});
-const crystal = new THREE.MeshPhysicalMaterial({color: 0xf3f6ff, metalness: 0.85, roughness: 0.04, flatShading: true, envMapIntensity: 2.6});
+const crystal = new THREE.MeshPhysicalMaterial({color: 0xffffff, metalness: 0.9, roughness: 0.02, flatShading: true, envMapIntensity: 3.2, emissive: 0x30343c});
 const glossy = (hex, extra = {}) => MAT[hex] || (MAT[hex] = new THREE.MeshPhysicalMaterial(Object.assign(
   {color: new THREE.Color(hex), roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08}, extra)));
 const gemMat = n => MAT['gem' + n] || (MAT['gem' + n] = new THREE.MeshPhysicalMaterial({
@@ -99,8 +100,12 @@ const STONE = {mop: () => glossy('#efe9f1', {iridescence: 0.8, iridescenceIOR: 1
   mala: () => glossy('#1d8a58'), carn: () => glossy('#d4592c'), cherry: () => glossy('#c2102b')};
 const selMat = new THREE.MeshBasicMaterial({color: 0xc93a64, transparent: true, opacity: 0.85});
 
+const URLS = [];
+function unurl(src) { return src.replace(/url\(#([\w-]+)\)/g, (a, id) => { let i = URLS.indexOf(id); if (i < 0) { URLS.push(id); i = URLS.length - 1; } return '#0a0b' + i.toString(16).padStart(2, '0'); }); }
 function matFor(fill, m) {
   if (!fill || fill === 'none' || fill === 'transparent') return null;
+  const sx = /^#0a0b([0-9a-f]{2})$/i.exec(fill);
+  if (sx) fill = 'url(#' + URLS[parseInt(sx[1], 16)] + ')';
   const u = /url\(#([\w-]+)\)/.exec(fill);
   if (u) {
     const k = u[1];
@@ -120,8 +125,9 @@ function matFor(fill, m) {
 
 /* ---------- charms: drawn from the same SVG as the 2D view, then extruded ---------- */
 const svgLoader = new SVGLoader();
+const HITGEO = new THREE.BoxGeometry(44, 54, 8), HITMAT = new THREE.MeshBasicMaterial({visible: false});
 let font = null;
-new FontLoader().load('fonts/gentilis_bold.typeface.json', f => { font = f; TEMPL.clear(); live.clear(); render(); });
+new FontLoader().load('fonts/gentilis_bold.typeface.json', f => { font = f; TEMPL.clear(); live.clear(); charmsG.clear(); render(); });
 
 function bbox(shapes) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -131,11 +137,11 @@ function bbox(shapes) {
 const PRESET = {
   metal: mn => ({depth: 1.1, bt: 0.75, bs: Math.min(0.65, mn * 0.22), seg: 3, cs: 14}),
   enamel: mn => ({depth: 0.7, bt: 0.45, bs: Math.min(0.45, mn * 0.18), seg: 2, cs: 14}),
-  puff: mn => ({depth: 0.3, bt: mn * 0.4, bs: mn * 0.36, seg: 8, cs: 20}),
-  dome: mn => ({depth: 0.3, bt: mn * 0.26, bs: mn * 0.24, seg: 5, cs: 16}),
+  puff: mn => ({depth: 0.3, bt: mn * 0.3, bs: mn * 0.36, seg: 8, cs: 20}),
+  dome: mn => ({depth: 0.3, bt: mn * 0.16, bs: mn * 0.2, seg: 5, cs: 16}),
   gem: mn => ({depth: 0.4, bt: mn * 0.3, bs: mn * 0.3, seg: 2, cs: 8})};
 
-function addExtrude(inner, shapes, fm, layer, out) {
+function addExtrude(inner, shapes, fm, layer, out, base) {
   if (!shapes.length) return;
   const b = bbox(shapes), mn = Math.max(0.5, Math.min(b.w, b.h));
   const p = PRESET[fm.kind](mn);
@@ -145,7 +151,7 @@ function addExtrude(inner, shapes, fm, layer, out) {
   const h = p.depth + 2 * p.bt;
   g.translate(0, 0, -h);
   const mesh = new THREE.Mesh(g, fm.mat);
-  const lift = layer * 0.22;
+  const lift = base ?? layer * 0.22;
   mesh.position.z = -lift;
   mesh.castShadow = mesh.receiveShadow = true;
   inner.add(mesh);
@@ -198,12 +204,12 @@ function inside(pt, shape) {
   const e = shape.extractPoints(10);
   return test(e.shape) && !e.holes.some(test);
 }
-const crystalGeo = new THREE.IcosahedronGeometry(1.75, 0);
+const crystalGeo = new THREE.IcosahedronGeometry(1.65, 0);
 function addPave(inner, shapes, top) {
-  const pts = [], step = 4.3;
+  const pts = [], step = 3.7;
   const b = bbox(shapes);
   for (let y = b.y0 + step / 2; y < b.y1; y += step) for (let x = b.x0 + step / 2 + ((Math.round(y / step) % 2) ? step / 2 : 0); x < b.x1; x += step) {
-    const ok = [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].every(([ox, oy]) => shapes.some(s => inside({x: x + ox, y: y + oy}, s)));
+    const ok = [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]].every(([ox, oy]) => shapes.some(s => inside({x: x + ox, y: y + oy}, s)));
     if (ok) pts.push([x, y]);
   }
   if (!pts.length) return;
@@ -224,12 +230,12 @@ function buildCharm(c) {
   root.add(inner);
   const out = {top: 0};
   let layer = 0;
-  const data = svgLoader.parse(src);
+  const data = svgLoader.parse(unurl(src));
   const opac = n => { let o = 1; for (let e = n; e && e.getAttribute; e = e.parentNode) o *= +(e.getAttribute('opacity') ?? 1); return o; };
   for (const p of data.paths) {
     const node = p.userData.node;
     if (!node || node.closest('clipPath,mask,defs')) continue;
-    if ((node.getAttribute('fill') || '').includes('pave')) continue;
+    if (/^#0a0b/.test(node.getAttribute('fill') || '') && matFor(node.getAttribute('fill'), m) === null) continue;
     if (opac(node) < 0.6) continue;
     const st = p.userData.style;
     const fm = matFor(st.fill, m);
@@ -255,7 +261,7 @@ function buildCharm(c) {
     if (!fm) continue;
     const shapes = textShapes(t, +t.getAttribute('font-size') * 1.02);
     const small = +t.getAttribute('font-size') < 20;
-    addExtrude(inner, shapes, small ? {mat: glossy(fill), kind: 'enamel'} : fm, small ? layer + 2 : layer, out);
+    addExtrude(inner, shapes, small ? {mat: glossy(fill), kind: 'enamel'} : fm, layer, out, small ? out.top - 0.5 : undefined);
     layer++;
   }
   /* pave crystals clipped to a letter or a heart */
@@ -267,9 +273,10 @@ function buildCharm(c) {
     const ch = clip.firstElementChild;
     let shapes = [];
     if (ch.tagName === 'text') shapes = textShapes(ch, +ch.getAttribute('font-size') * 1.02);
-    else shapes = svgLoader.parse(`<svg xmlns="http://www.w3.org/2000/svg">${ch.outerHTML}</svg>`).paths.flatMap(pp => SVGLoader.createShapes(pp));
+    else shapes = svgLoader.parse(unurl(`<svg xmlns="http://www.w3.org/2000/svg">${ch.outerHTML}</svg>`)).paths.flatMap(pp => SVGLoader.createShapes(pp));
     addPave(inner, shapes, out.top);
   }
+  const hitBox = new THREE.Mesh(HITGEO, HITMAT); hitBox.position.set(0, 26, -4); inner.add(hitBox);
   root.userData.top = out.top;
   return root;
 }
@@ -293,7 +300,7 @@ function fullCurve(len) {
   const pts = [];
   for (let i = 0; i < cv.pts.length; i += 6) pts.push(to3(cv.pts[i][0], cv.pts[i][1]));
   const end = cv.pts[cv.pts.length - 1]; pts.push(to3(end[0], end[1]));
-  for (let i = 1; i < 16; i++) { const t = i / 16 * Math.PI; pts.push(to3(300 + 252 * Math.cos(t), -40 - 215 * Math.sin(t))); }
+  for (let i = 1; i < 16; i++) { const t = i / 16 * Math.PI; pts.push(to3(300 + 252 * Math.cos(t), -40 - 170 * Math.sin(t))); }
   return new THREE.CatmullRomCurve3(pts, true, 'centripetal');
 }
 const GEO = {};
@@ -378,7 +385,7 @@ function chainMeshes(curve, style, gauge, m) {
 }
 function clasp(curve, m) {
   const g = new THREE.Group(), mat = metal(m);
-  const top = to3(300, -255);
+  const top = to3(300, -210);
   const body = new THREE.Mesh(geo('clb', () => { const c = new THREE.CapsuleGeometry(0.045, 0.12, 6, 16); c.rotateZ(Math.PI / 2); return c; }), mat);
   const ring = new THREE.Mesh(geo('clr', () => new THREE.TorusGeometry(0.045, 0.011, 10, 28)), mat);
   body.position.set(0.06, 0.045, 0); ring.position.set(-0.09, 0.056, 0); ring.rotation.y = Math.PI / 2;
@@ -430,7 +437,7 @@ function render() {
 }
 function light(v) {
   const t = (v ?? 35) / 100, a = (-150 + t * 120) * Math.PI / 180;
-  sun.position.set(-Math.cos(a) * 7, 9, -Math.sin(a) * 7 * 0.6 + 2);
+  sun.position.set(-Math.cos(a) * 8, 6, -Math.sin(a) * 8 * 0.6 + 2);
   dirty = true;
 }
 
@@ -486,6 +493,7 @@ function loop() {
 }
 
 window.CHH3D = {
+  _t: {cam, controls, pick: (x, y) => pick({clientX: x, clientY: y}), kids: () => charmsG.children.map(o => [o.position.x.toFixed(2), o.position.z.toFixed(2), o.children.length, o.userData.i]), get dirty() { return dirty; }, set dirty(v) { dirty = v; }},
   render() { render(); },
   light(v) { light(v); },
   snapshot() { renderer.render(scene, cam); return renderer.domElement.toDataURL('image/png'); }
