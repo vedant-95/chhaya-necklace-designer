@@ -24,7 +24,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const BG = new THREE.Color('#e8ded2');
+const BG = new THREE.Color('#e8dcf1');
 scene.background = BG;
 scene.fog = new THREE.Fog(BG, 13, 26);
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -46,7 +46,7 @@ controls.update();
 controls.saveState();
 
 /* lights: soft sky, one warm sun that throws real shadows */
-scene.add(new THREE.HemisphereLight(0xfff6ea, 0x8f7f70, 0.55));
+scene.add(new THREE.HemisphereLight(0xfff6ea, 0x867a98, 0.55));
 const sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -61,14 +61,14 @@ function dapple() {
   const N = 1024, cv = document.createElement('canvas');
   cv.width = cv.height = N;
   const x = cv.getContext('2d');
-  x.fillStyle = '#ebe2d6'; x.fillRect(0, 0, N, N);
+  x.fillStyle = '#eee2f5'; x.fillRect(0, 0, N, N);
   const img = x.getImageData(0, 0, N, N), d = img.data;
   for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 10; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
   x.putImageData(img, 0, 0);
-  x.globalAlpha = 0.5; x.strokeStyle = '#d9cdbf'; x.lineWidth = 1;
+  x.globalAlpha = 0.5; x.strokeStyle = '#dbd1e6'; x.lineWidth = 1;
   for (let i = 0; i < N; i += 3) { x.beginPath(); x.moveTo(0, i); x.lineTo(N, i + (Math.random() - 0.5) * 2); x.stroke(); }
   x.globalAlpha = 1;
-  x.shadowColor = 'rgba(52,34,38,.30)'; x.shadowBlur = 46; x.shadowOffsetX = 4000; x.fillStyle = '#000';
+  x.shadowColor = 'rgba(44,28,72,.30)'; x.shadowBlur = 46; x.shadowOffsetX = 4000; x.fillStyle = '#000';
   const br = [[-40, 120, 30, 15], [1080, 60, 150, 13], [980, 980, 215, 11], [60, 1060, -40, 10]];
   for (const [bx, by, ang, n] of br) for (let i = 0; i < n; i++) {
     const t = i / n, a = ang * Math.PI / 180, px = bx + Math.cos(a) * t * 520, py = by + Math.sin(a) * t * 520,
@@ -98,7 +98,7 @@ const gemMat = n => MAT['gem' + n] || (MAT['gem' + n] = new THREE.MeshPhysicalMa
   color: new THREE.Color(C.MONTHS[n - 1][2]), metalness: 0.25, roughness: 0.04, clearcoat: 1, flatShading: true, envMapIntensity: 2.2}));
 const STONE = {mop: () => glossy('#efe9f1', {iridescence: 0.8, iridescenceIOR: 1.5, roughness: 0.2}), onyx: () => glossy('#121216'),
   mala: () => glossy('#1d8a58'), carn: () => glossy('#d4592c'), cherry: () => glossy('#c2102b')};
-const selMat = new THREE.MeshBasicMaterial({color: 0xc93a64, transparent: true, opacity: 0.85});
+const selMat = new THREE.MeshBasicMaterial({color: 0x7b4bc4, transparent: true, opacity: 0.85});
 
 const URLS = [];
 function unurl(src) { return src.replace(/url\(#([\w-]+)\)/g, (a, id) => { let i = URLS.indexOf(id); if (i < 0) { URLS.push(id); i = URLS.length - 1; } return '#0a0b' + i.toString(16).padStart(2, '0'); }); }
